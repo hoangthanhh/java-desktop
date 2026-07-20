@@ -1,7 +1,11 @@
 package QLTV.Service;
 
+import QLTV.Constant.BorrowStatusEnum;
 import QLTV.DAO.BookDAO;
 import QLTV.DAO.BorrowRecordDAO;
+import QLTV.DTO.BorrowDetailDTO;
+import QLTV.DTO.BorrowRecordDTO;
+import QLTV.DTO.BorrowCartItemDTO;
 import QLTV.Model.Book;
 import QLTV.Model.BorrowDetail;
 import QLTV.Model.BorrowRecord;
@@ -11,8 +15,10 @@ import QLTV.Util.FineUtil;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class BorrowRecordService {
+
     private static final int MAX_BORROW_PER_BOOK = 2;
 
     private BorrowRecordDAO borrowDAO;
@@ -21,44 +27,40 @@ public class BorrowRecordService {
         this.borrowDAO = new BorrowRecordDAO();
     }
 
-    public List<Object[]> getBorrowRecordsByPage(String keyword, String statusFilter, int pageNumber, int rowsPerPage) {
+    public List<BorrowRecordDTO> getBorrowRecordsByPage(String keyword, String statusFilter, int pageNumber, int rowsPerPage) {
         return borrowDAO.selectByPage(keyword, statusFilter, pageNumber, rowsPerPage);
     }
 
-    public int getTotalPages(String keyword,String statusFilter,int rowsPerPage) {
+    public int getTotalPages(String keyword, String statusFilter, int rowsPerPage) {
         int totalRows = borrowDAO.getTotalRows(keyword, statusFilter);
         return (int) Math.ceil((double) totalRows / rowsPerPage);
     }
 
-    public List<Object[]> getBorrowDetails(String borrowId) {
+    public List<BorrowDetailDTO> getBorrowDetails(String borrowId) {
         return borrowDAO.getBorrowDetails(borrowId);
     }
 
-    public String generateNewBorrowId() throws Exception{
-        int stt = borrowDAO.getNextBorrowNumber();
-
-        if (stt <= 0) {
+    public String generateNewBorrowId() throws Exception {
+        int nextNumber = borrowDAO.getNextBorrowNumber();
+        if (nextNumber <= 0) {
             throw new Exception("Không thể tạo mã phiếu mượn!");
         }
-
-        return "BR" + stt;
+        return "BR" + nextNumber;
     }
 
-    public void validateBorrowQuantity(String bookId,int currentInCart,int newQuantity) throws Exception {
+    public void validateBorrowQuantity(String bookId, int currentInCart, int newQuantity) throws Exception {
         int totalRequired = currentInCart + newQuantity;
         if (totalRequired > MAX_BORROW_PER_BOOK) {
             throw new Exception("Tổng số lượng cho đầu sách này vượt quá quy định (tối đa " + MAX_BORROW_PER_BOOK + " quyển)!");
         }
 
         BookDAO bookDAO = new BookDAO();
-        
-        // dùng findById
-        List<Book> books = bookDAO.selectByPage(bookId, 1, 1);
-        if (books.isEmpty()) {
+        Book book = bookDAO.selectById(bookId);
+        if (book == null) {
             throw new Exception("Không tìm thấy thông tin sách!");
         }
 
-        int currentStock = books.get(0).getQuantity();
+        int currentStock = book.getQuantity();
         if (currentStock < totalRequired) {
             throw new Exception("Sách trong kho không đủ! (Chỉ còn " + currentStock + " quyển)");
         }
@@ -68,7 +70,7 @@ public class BorrowRecordService {
         return FineUtil.calculateFine(dueDate, today);
     }
 
-    public void createBorrowRecord(String borrowId, String memberId, int accountId, LocalDate dueDate, List<Object[]> cartData) throws Exception {
+    public void createBorrowRecord(String borrowId, String memberId, int accountId, LocalDate dueDate, List<BorrowCartItemDTO> cartData) throws Exception {
 
         if (DataValidator.isEmpty(borrowId)) {
             throw new Exception("Mã lượt mượn không được để trống!");
@@ -91,12 +93,13 @@ public class BorrowRecordService {
         record.setMemberId(memberId);
         record.setAccountId(accountId);
         record.setBorrowDate(LocalDate.now());
-        record.setDueDate(dueDate); 
+        record.setDueDate(dueDate);
+        record.setStatus(BorrowStatusEnum.BORROWING);
 
-        List<BorrowDetail> details = new ArrayList<>();
-        for (Object[] row : cartData) {
-            details.add(new BorrowDetail(borrowId, row[0].toString(), Integer.parseInt(row[2].toString())));
-        }
+        // Ứng dụng Stream API 
+        List<BorrowDetail> details = cartData.stream()
+                .map(item -> new BorrowDetail(borrowId, item.getBookId(), item.getQuantity()))
+                .collect(Collectors.toList());
 
         if (!borrowDAO.createBorrowTransaction(record, details)) {
             throw new Exception("Có lỗi hệ thống khi tạo phiếu mượn!");

@@ -1,14 +1,14 @@
 package QLTV.Controller;
 
-import QLTV.Model.BorrowRecord;
+import QLTV.DTO.BorrowDetailDTO;
+import QLTV.DTO.BorrowRecordDTO;
+import QLTV.Constant.BorrowStatusEnum;
 import QLTV.Service.BorrowRecordService;
 import QLTV.view.FrmBorrowDetail;
 import QLTV.view.FrmBorrowRecord;
 import QLTV.view.FrmCreateBorrow;
-import java.text.DecimalFormat;
 import javax.swing.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class BorrowRecordController {
@@ -21,7 +21,11 @@ public class BorrowRecordController {
     private int totalPages = 1;
     private String currentKeyword = "";
     private String currentStatusFilter = "Tất cả";
-    private static final DecimalFormat MONEY_FORMAT = new DecimalFormat("#,### VNĐ");
+
+    private static final int COL_BORROW_ID = 1;
+    private static final int COL_MEMBER_NAME = 3;
+    private static final int COL_DUE_DATE = 6;
+    private static final int COL_STATUS = 9;
 
     private int currentLoggedInUserId;
 
@@ -79,28 +83,10 @@ public class BorrowRecordController {
 
             view.updatePaginationLabel(currentPage, totalPages);
 
-            // tạo DTO , khai báo list tường minh, list gì?
-            List<Object[]> list = borrowService.getBorrowRecordsByPage(currentKeyword, currentStatusFilter, currentPage, rowsPerPage);
-            List<Object[]> formattedList = new ArrayList<>();
+            List<BorrowRecordDTO> borrowRecords = borrowService.getBorrowRecordsByPage(
+                    currentKeyword, currentStatusFilter, currentPage, rowsPerPage);
 
-            // doi sang stream, doi ten bien sang tieng anh
-            for (Object[] rowObj : list) {
-                BorrowRecord br = (BorrowRecord) rowObj[0];
-                String tenHv = (String) rowObj[1];
-                String sdt = rowObj.length > 2 && rowObj[2] != null ? rowObj[2].toString() : "N/A";
-                String trangThaiStr = br.getStatus() == 1 ? "Đang mượn" : "Đã trả";
-
-                formattedList.add(new Object[]{
-                    br.getBorrowId(), br.getMemberId(), tenHv, sdt,
-                    br.getBorrowDate().toString(),
-                    br.getDueDate().toString(),
-                    br.getReturnDate() != null ? br.getReturnDate().toString() : "Chưa trả",
-                    MONEY_FORMAT.format(br.getFine()),
-                    trangThaiStr
-                });
-            }
-
-            view.showTableData(formattedList, currentPage, rowsPerPage);
+            view.showTableData(borrowRecords, currentPage, rowsPerPage);
         } catch (Exception ex) {
             view.showErrorMessage("Lỗi tải dữ liệu: " + ex.getMessage());
         }
@@ -109,41 +95,38 @@ public class BorrowRecordController {
     private void handleShowCreateDialog() {
         java.awt.Frame parentFrame = (java.awt.Frame) SwingUtilities.getWindowAncestor(view);
         FrmCreateBorrow createView = new FrmCreateBorrow(parentFrame);
-
         new CreateBorrowController(createView, this.currentLoggedInUserId, () -> loadTableData());
-
         createView.setVisible(true);
     }
 
     private void handleReturnBook() {
-        int row = view.getSelectedRow();
-        if (row < 0) {
+        int selectedRow = view.getSelectedRow();
+        if (selectedRow < 0) {
             view.showErrorMessage("Vui lòng chọn 1 Phiếu đang mượn!");
             return;
         }
-        
-        // khoi tao hang so statusColumn,... trang thai khoi tao hang so (sửa lại hardcode) sử dụng ENUM
-        String status = view.getSelectedValueAt(9);
-        if (status.equalsIgnoreCase("Đã trả")) {
+
+        String currentStatus = view.getSelectedValueAt(COL_STATUS);
+        if (currentStatus.equalsIgnoreCase(BorrowStatusEnum.RETURNED.getDescription())) {
             view.showErrorMessage("Phiếu này đã được trả sách hoàn tất!");
             return;
         }
 
-        String maLm = view.getSelectedValueAt(1);
-        LocalDate hanTra = LocalDate.parse(view.getSelectedValueAt(6));
-        LocalDate homNay = LocalDate.now();
-        double phiPhat = borrowService.calculatePenalty(hanTra, homNay);
+        String borrowId = view.getSelectedValueAt(COL_BORROW_ID);
+        LocalDate dueDate = LocalDate.parse(view.getSelectedValueAt(COL_DUE_DATE));
+        LocalDate today = LocalDate.now();
+        double penaltyFee = borrowService.calculatePenalty(dueDate, today);
 
-        String thongBao = "Bạn có xác nhận nhận trả phiếu " + maLm + " không?\n";
-        if (phiPhat > 0) {
-            thongBao += "CẢNH BÁO: Khách trả trễ hạn.\nTiền phạt dự kiến: " + String.format("%,.0f VNĐ", phiPhat);
+        String notificationMsg = "Bạn có xác nhận nhận trả phiếu " + borrowId + " không?\n";
+        if (penaltyFee > 0) {
+            notificationMsg += "CẢNH BÁO: Khách trả trễ hạn.\nTiền phạt dự kiến: " + String.format("%,.0f VNĐ", penaltyFee);
         } else {
-            thongBao += "Khách trả đúng hạn. Tiền phạt: 0 VNĐ.";
+            notificationMsg += "Khách trả đúng hạn. Tiền phạt: 0 VNĐ.";
         }
 
-        if (view.showConfirmDialog(thongBao, "Xác nhận Nhận trả") == JOptionPane.YES_OPTION) {
+        if (view.showConfirmDialog(notificationMsg, "Xác nhận Nhận trả") == JOptionPane.YES_OPTION) {
             try {
-                borrowService.returnBook(maLm, homNay, phiPhat);
+                borrowService.returnBook(borrowId, today, penaltyFee);
                 view.showMessage("Trả sách thành công!");
                 loadTableData();
             } catch (Exception ex) {
@@ -153,20 +136,22 @@ public class BorrowRecordController {
     }
 
     private void handleShowDetail() {
-        int row = view.getSelectedRow();
-        if (row < 0) {
+        int selectedRow = view.getSelectedRow();
+        if (selectedRow < 0) {
             view.showErrorMessage("Vui lòng chọn 1 Phiếu mượn trên bảng để xem chi tiết!");
             return;
         }
-        String maLm = view.getSelectedValueAt(1);
-        String tenHv = view.getSelectedValueAt(3);
-        // khai báo tường minh
-        List<Object[]> borrowDetails = borrowService.getBorrowDetails(maLm);
+
+        String borrowId = view.getSelectedValueAt(COL_BORROW_ID);
+        String memberName = view.getSelectedValueAt(COL_MEMBER_NAME);
+
+        List<BorrowDetailDTO> borrowDetails = borrowService.getBorrowDetails(borrowId);
         if (borrowDetails == null || borrowDetails.isEmpty()) {
-            view.showErrorMessage("Không tìm thấy dữ liệu!");
+            view.showErrorMessage("Không tìm thấy dữ liệu chi tiết!");
             return;
         }
+
         java.awt.Frame parentFrame = (java.awt.Frame) SwingUtilities.getWindowAncestor(view);
-        new FrmBorrowDetail(parentFrame, maLm, tenHv, borrowDetails).setVisible(true);
+        new FrmBorrowDetail(parentFrame, borrowId, memberName, borrowDetails).setVisible(true);
     }
 }

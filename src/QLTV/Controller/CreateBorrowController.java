@@ -1,6 +1,6 @@
 package QLTV.Controller;
 
-import QLTV.Model.BorrowRecord;
+import QLTV.DTO.BorrowCartItemDTO;
 import QLTV.Service.BorrowRecordService;
 import QLTV.view.FrmCreateBorrow;
 import QLTV.view.FrmSelectBook;
@@ -15,7 +15,7 @@ public class CreateBorrowController {
     private FrmCreateBorrow view;
     private BorrowRecordService borrowService;
     private int currentLoggedInUserId;
-    private Runnable onSuccessCallback; // refresh lại bảng ở màn chính sau khi lưu thành công
+    private Runnable onSuccessCallback;
 
     public CreateBorrowController(FrmCreateBorrow view, int currentLoggedInUserId, Runnable onSuccessCallback) {
         this.view = view;
@@ -32,9 +32,9 @@ public class CreateBorrowController {
             String newBorrowCode = borrowService.generateNewBorrowId();
             view.setMaLm(newBorrowCode);
         } catch (Exception e) {
-            view.showErrorMessage(e.getMessage());        }
+            view.showErrorMessage(e.getMessage());
+        }
 
-        // Set Hạn trả = Hôm nay + 7 ngày 
         LocalDate targetDate = LocalDate.now().plusDays(7);
         java.util.Date defaultDate = java.sql.Date.valueOf(targetDate);
         view.setReturnDate(defaultDate);
@@ -67,7 +67,6 @@ public class CreateBorrowController {
             }
         });
 
-        // Click chọn dòng trong giỏ (phiếu) để fill form
         view.getTblCart().addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -78,11 +77,8 @@ public class CreateBorrowController {
             }
         });
 
-        // Thêm sách vào giỏ (phiếu)
         view.getBtnAddCart().addActionListener(e -> handleAddCart());
-
         view.getBtnEditCart().addActionListener(e -> handleEditCart());
-
         view.getBtnRemoveCart().addActionListener(e -> {
             int row = view.getSelectedCartRow();
             if (row == -1) {
@@ -92,7 +88,6 @@ public class CreateBorrowController {
             view.removeRowInCart(row);
         });
 
-        // Xác nhận tạo phiếu mượn
         view.getBtnSubmit().addActionListener(e -> handleSubmit());
     }
 
@@ -106,13 +101,13 @@ public class CreateBorrowController {
         String title = view.getSelectedBookName();
         int totalRequire = view.getSelectedQuantity();
 
-        List<Object[]> cartData = view.getCartData();
+        List<BorrowCartItemDTO> cartData = view.getCartData();
         int currentInCart = 0;
         int rowExists = -1;
 
         for (int i = 0; i < cartData.size(); i++) {
-            if (cartData.get(i)[0].toString().equalsIgnoreCase(bookCode)) {
-                currentInCart = Integer.parseInt(cartData.get(i)[2].toString());
+            if (cartData.get(i).getBookId().equalsIgnoreCase(bookCode)) {
+                currentInCart = cartData.get(i).getQuantity();
                 rowExists = i;
                 break;
             }
@@ -121,9 +116,9 @@ public class CreateBorrowController {
         try {
             borrowService.validateBorrowQuantity(bookCode, currentInCart, totalRequire);
             if (rowExists != -1) {
-                view.updateRowInCart(rowExists, new Object[]{bookCode, title, currentInCart + totalRequire});
+                view.updateCartItem(rowExists, new BorrowCartItemDTO(bookCode, title, currentInCart + totalRequire));
             } else {
-                view.addRowToCart(new Object[]{bookCode, title, totalRequire});
+                view.addCartItem(new BorrowCartItemDTO(bookCode, title, totalRequire));
             }
         } catch (Exception ex) {
             view.showErrorMessage(ex.getMessage());
@@ -140,16 +135,20 @@ public class CreateBorrowController {
         String title = view.getSelectedBookName();
         int totalRequire = view.getSelectedQuantity();
 
-        List<Object[]> cartData = view.getCartData();
-        for (int i = 0; i < cartData.size(); i++) {
-            if (i != row && cartData.get(i)[0].toString().equalsIgnoreCase(bookCode)) {
-                view.showErrorMessage("Sách này đã tồn tại ở dòng khác! Vui lòng xóa bớt hoặc dùng chức năng Thêm để cộng dồn.");
-                return;
-            }
+        List<BorrowCartItemDTO> cartData = view.getCartData();
+        // Stream API để kiểm tra sách trùng lặp
+        boolean isDuplicate = cartData.stream()
+                .filter(item -> item.getBookId().equalsIgnoreCase(bookCode))
+                .anyMatch(item -> cartData.indexOf(item) != row);
+
+        if (isDuplicate) {
+            view.showErrorMessage("Sách này đã tồn tại ở dòng khác! Vui lòng xóa bớt hoặc dùng chức năng Thêm để cộng dồn.");
+            return;
         }
+
         try {
             borrowService.validateBorrowQuantity(bookCode, 0, totalRequire);
-            view.updateRowInCart(row, new Object[]{bookCode, title, totalRequire});
+            view.updateCartItem(row, new BorrowCartItemDTO(bookCode, title, totalRequire));
             view.clearCartSelection();
         } catch (Exception ex) {
             view.showErrorMessage(ex.getMessage());
@@ -158,30 +157,23 @@ public class CreateBorrowController {
 
     private void handleSubmit() {
         try {
-            String borrowCode = view.getMaPhieu();
-            String fullName = view.getMaHoiVienSelected();
-            List<Object[]> cartData = view.getCartData();
+            String borrowId = view.getMaPhieu();
+            String memberId = view.getMaHoiVienSelected();
+            List<BorrowCartItemDTO> cartData = view.getCartData();
 
             java.util.Date utilDate = view.getReturnDateInput();
             if (utilDate == null) {
                 throw new Exception("Vui lòng chọn ngày trả trên lịch!");
             }
-//            LocalDate localDueDate = new java.sql.Date(utilDate.getTime()).toLocalDate();
             LocalDate localDueDate = utilDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
-            borrowService.createBorrowRecord(
-                    borrowCode,
-                    fullName,
-                    this.currentLoggedInUserId,
-                    localDueDate,
-                    cartData
-            );
+            borrowService.createBorrowRecord(borrowId, memberId, this.currentLoggedInUserId, localDueDate, cartData);
 
             view.showMessage("Tạo phiếu mượn thành công!");
             view.dispose();
 
             if (onSuccessCallback != null) {
-                onSuccessCallback.run(); 
+                onSuccessCallback.run();
             }
         } catch (Exception ex) {
             view.showErrorMessage(ex.getMessage());

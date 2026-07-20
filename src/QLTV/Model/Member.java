@@ -1,5 +1,7 @@
 package QLTV.Model;
 
+import QLTV.Constant.MemberStatusEnum;
+
 public class Member {
 
     private String memberId;        //mahv
@@ -8,12 +10,12 @@ public class Member {
     private int age;                // tuoi
     private String address;         // diachi
     private String phone;           // sdt
-    private int status;             // trangthai
+    private MemberStatusEnum status;             // trangthai
 
     public Member() {
     }
 
-    public Member(String memberId, String fullName, String gender, int age, String address, String phone, int status) {
+    public Member(String memberId, String fullName, String gender, int age, String address, String phone, MemberStatusEnum status) {
         this.memberId = memberId;
         this.fullName = fullName;
         this.gender = gender;
@@ -71,11 +73,11 @@ public class Member {
         this.phone = phone;
     }
 
-    public int getStatus() {
+    public MemberStatusEnum getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(MemberStatusEnum status) {
         this.status = status;
     }
 }

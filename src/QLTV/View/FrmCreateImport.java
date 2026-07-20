@@ -1,10 +1,13 @@
 package QLTV.view;
 
+import QLTV.DTO.ImportCartItemDTO;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FrmCreateImport extends JDialog {
 
@@ -75,7 +78,9 @@ public class FrmCreateImport extends JDialog {
         gbc.insets = new Insets(5, 5, 5, 5);
         gbc.weightx = 1.0;
 
-        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Chọn sách có sẵn:"), gbc);
         JPanel pnlChonSach = new JPanel(new BorderLayout(5, 0));
         pnlChonSach.setOpaque(false);
@@ -85,40 +90,58 @@ public class FrmCreateImport extends JDialog {
         btnChonSach = createButton("Chọn", new Color(0, 123, 255));
         pnlChonSach.add(txtSach, BorderLayout.CENTER);
         pnlChonSach.add(btnChonSach, BorderLayout.EAST);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         pnlForm.add(pnlChonSach, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Mã sách mới: (*)"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         txtMaSachMoi = new JTextField();
         pnlForm.add(txtMaSachMoi, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Tên sách mới: (*)"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         txtTenSachMoi = new JTextField();
         pnlForm.add(txtTenSachMoi, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Tác giả: (*)"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         txtTacGia = new JTextField();
         pnlForm.add(txtTacGia, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 4; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Thể loại:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         txtTheLoai = new JTextField();
         pnlForm.add(txtTheLoai, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 5; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Năm xuất bản:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         txtNamXb = new JTextField();
         pnlForm.add(txtNamXb, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 6; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.weightx = 0.0;
         pnlForm.add(new JLabel("Đường dẫn ảnh:"), gbc);
         JPanel pnlFile = new JPanel(new BorderLayout(5, 0));
         pnlFile.setOpaque(false);
@@ -128,14 +151,18 @@ public class FrmCreateImport extends JDialog {
         btnChonAnh = createButton("...", new Color(108, 117, 125));
         pnlFile.add(txtAnhSach, BorderLayout.CENTER);
         pnlFile.add(btnChonAnh, BorderLayout.EAST);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         pnlForm.add(pnlFile, gbc);
 
-        gbc.gridx = 0; gbc.gridy = 7; gbc.weightx = 0.0;
+        gbc.gridx = 0;
+        gbc.gridy = 7;
+        gbc.weightx = 0.0;
         JLabel lblSl = new JLabel("SỐ LƯỢNG NHẬP: (*)");
         lblSl.setForeground(new Color(220, 53, 69));
         pnlForm.add(lblSl, gbc);
-        gbc.gridx = 1; gbc.weightx = 1.0;
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
         txtSoLuongNhap = new JTextField("1");
         txtSoLuongNhap.setFont(new Font("Segoe UI", Font.BOLD, 14));
         pnlForm.add(txtSoLuongNhap, gbc);
@@ -153,7 +180,7 @@ public class FrmCreateImport extends JDialog {
         pnlActionCart.add(btnRemoveCart);
         pnlInputBook.add(pnlActionCart, BorderLayout.SOUTH);
 
-        // --- BÊN PHẢI: GIỎ HÀNG XEM TRƯỚC PHIẾU NHẬP ---
+        // --- BÊN PHẢI: XEM TRƯỚC DANH SÁCH PHIẾU NHẬP ---
         JPanel pnlTableCart = new JPanel(new BorderLayout());
         pnlTableCart.setBackground(Color.WHITE);
         pnlTableCart.setBorder(BorderFactory.createTitledBorder("Danh sách mặt hàng sách trong phiếu"));
@@ -182,7 +209,9 @@ public class FrmCreateImport extends JDialog {
                 new String[]{"Mã Sách", "Tên Sách", "Tác Giả", "Số Lượng", "Loại"}
         ) {
             @Override
-            public boolean isCellEditable(int row, int column) { return false; }
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
         });
         pnlTableCart.add(new JScrollPane(tblCart), BorderLayout.CENTER);
 
@@ -218,9 +247,12 @@ public class FrmCreateImport extends JDialog {
         btnChonAnh.setEnabled(isNewBook);
 
         if (!isNewBook) {
-            txtMaSachMoi.setText(""); txtTenSachMoi.setText("");
-            txtTacGia.setText(""); txtTheLoai.setText("");
-            txtNamXb.setText(""); txtAnhSach.setText("");
+            txtMaSachMoi.setText("");
+            txtTenSachMoi.setText("");
+            txtTacGia.setText("");
+            txtTheLoai.setText("");
+            txtNamXb.setText("");
+            txtAnhSach.setText("");
         } else {
             txtSach.setText("");
         }
@@ -246,7 +278,6 @@ public class FrmCreateImport extends JDialog {
         return btn;
     }
 
-    // --- CÁC HÀM HIỂN THỊ THÔNG BÁO GIAO TIẾP DIALOG ---
     public void showMessage(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
     }
@@ -259,55 +290,182 @@ public class FrmCreateImport extends JDialog {
         JOptionPane.showMessageDialog(this, msg, "Lỗi", JOptionPane.ERROR_MESSAGE);
     }
 
-    // --- GETTERS CHO TẦNG CONTROLLER ---
-    public void setMaPn(String maPn) { txtMaPn.setText(maPn); }
-    public JTextField getTxtMaPn() { return txtMaPn; }
-    public String getMaPn() { return txtMaPn.getText().trim(); }
+    // --- GETTERS & SETTERS CHO CONTROLLER SỬ DỤNG ---
+    public void setMaPn(String maPn) {
+        txtMaPn.setText(maPn);
+    }
 
-    public JRadioButton getRadSachCu() { return radSachCu; }
-    public JRadioButton getRadSachMoi() { return radSachMoi; }
-    public boolean isNewBookMode() { return radSachMoi.isSelected(); }
+    public JTextField getTxtMaPn() {
+        return txtMaPn;
+    }
 
-    public JButton getBtnChonSach() { return btnChonSach; }
-    public void setSachSanCoInfo(String info) { txtSach.setText(info); }
+    public String getMaPn() {
+        return txtMaPn.getText().trim();
+    }
+
+    public JRadioButton getRadSachCu() {
+        return radSachCu;
+    }
+
+    public JRadioButton getRadSachMoi() {
+        return radSachMoi;
+    }
+
+    public boolean isNewBookMode() {
+        return radSachMoi.isSelected();
+    }
+
+    public JButton getBtnChonSach() {
+        return btnChonSach;
+    }
+
+    public void setSachSanCoInfo(String info) {
+        txtSach.setText(info);
+    }
+
     public String getSelectedBookCode() {
         String str = txtSach.getText().trim();
-        if (str.isEmpty()) return null;
+        if (str.isEmpty()) {
+            return null;
+        }
         return str.substring(str.lastIndexOf(" - ") + 3).trim();
     }
+
     public String getSelectedBookName() {
         String str = txtSach.getText().trim();
-        if (str.isEmpty()) return null;
+        if (str.isEmpty()) {
+            return null;
+        }
         return str.substring(0, str.lastIndexOf(" - ")).trim();
     }
 
-    public JTextField getTxtMaSachMoi() { return txtMaSachMoi; }
-    public JTextField getTxtTenSachMoi() { return txtTenSachMoi; }
-    public JTextField getTxtTacGia() { return txtTacGia; }
-    public JTextField getTxtNamXb() { return txtNamXb; }
-    public JTextField getTxtTheLoai() { return txtTheLoai; }
+    public JTextField getTxtMaSachMoi() {
+        return txtMaSachMoi;
+    }
 
-    public String getMaSachMoi() { return txtMaSachMoi.getText().trim(); }
-    public String getTenSachMoi() { return txtTenSachMoi.getText().trim(); }
-    public String getTacGia() { return txtTacGia.getText().trim(); }
-    public String getNamXb() { return txtNamXb.getText().trim(); }
-    public String getNamXB() { return txtNamXb.getText().trim(); }
-    public String getTheLoai() { return txtTheLoai.getText().trim(); }
+    public JTextField getTxtTenSachMoi() {
+        return txtTenSachMoi;
+    }
 
-    public JButton getBtnChonAnh() { return btnChonAnh; }
-    public JTextField getTxtAnhSach() { return txtAnhSach; }
-    public String getAnhSach() { return txtAnhSach.getText().trim(); }
+    public JTextField getTxtTacGia() {
+        return txtTacGia;
+    }
 
-    public JTextField getTxtSoLuongNhap() { return txtSoLuongNhap; }
-    public String getSoLuongNhap() { return txtSoLuongNhap.getText().trim(); }
+    public JTextField getTxtNamXb() {
+        return txtNamXb;
+    }
 
-    public JButton getBtnAddCart() { return btnAddCart; }
-    public JButton getBtnEditCart() { return btnEditCart; }
-    public JButton getBtnRemoveCart() { return btnRemoveCart; }
-    public JTable getTblCart() { return tblCart; }
+    public JTextField getTxtTheLoai() {
+        return txtTheLoai;
+    }
 
-    public int getSelectedCartRow() { return tblCart.getSelectedRow(); }
-    public void clearCartSelection() { tblCart.clearSelection(); }
-    public void removeRowInCart(int row) { ((DefaultTableModel) tblCart.getModel()).removeRow(row); }
-    public JButton getBtnSubmit() { return btnSubmit; }
+    public String getMaSachMoi() {
+        return txtMaSachMoi.getText().trim();
+    }
+
+    public String getTenSachMoi() {
+        return txtTenSachMoi.getText().trim();
+    }
+
+    public String getTacGia() {
+        return txtTacGia.getText().trim();
+    }
+
+    public String getNamXb() {
+        return txtNamXb.getText().trim();
+    }
+
+    public String getNamXB() {
+        return txtNamXb.getText().trim();
+    }
+
+    public String getTheLoai() {
+        return txtTheLoai.getText().trim();
+    }
+
+    public JButton getBtnChonAnh() {
+        return btnChonAnh;
+    }
+
+    public JTextField getTxtAnhSach() {
+        return txtAnhSach;
+    }
+
+    public String getAnhSach() {
+        return txtAnhSach.getText().trim();
+    }
+
+    public JTextField getTxtSoLuongNhap() {
+        return txtSoLuongNhap;
+    }
+
+    public String getSoLuongNhap() {
+        return txtSoLuongNhap.getText().trim();
+    }
+
+    public JButton getBtnAddCart() {
+        return btnAddCart;
+    }
+
+    public JButton getBtnEditCart() {
+        return btnEditCart;
+    }
+
+    public JButton getBtnRemoveCart() {
+        return btnRemoveCart;
+    }
+
+    public JTable getTblCart() {
+        return tblCart;
+    }
+
+    public int getSelectedCartRow() {
+        return tblCart.getSelectedRow();
+    }
+
+    public void clearCartSelection() {
+        tblCart.clearSelection();
+    }
+
+    public void removeRowInCart(int row) {
+        ((DefaultTableModel) tblCart.getModel()).removeRow(row);
+    }
+
+    public JButton getBtnSubmit() {
+        return btnSubmit;
+    }
+
+    public void addCartItem(ImportCartItemDTO item) {
+        ((DefaultTableModel) tblCart.getModel()).addRow(new Object[]{
+            item.getBookId(),
+            item.getBookTitle(),
+            item.getAuthor(),
+            item.getQuantity(),
+            item.getType()
+        });
+    }
+
+    public void updateCartItem(int row, ImportCartItemDTO item) {
+        DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
+        model.setValueAt(item.getBookId(), row, 0);
+        model.setValueAt(item.getBookTitle(), row, 1);
+        model.setValueAt(item.getAuthor(), row, 2);
+        model.setValueAt(item.getQuantity(), row, 3);
+        model.setValueAt(item.getType(), row, 4);
+    }
+
+    public List<ImportCartItemDTO> getCartData() {
+        List<ImportCartItemDTO> list = new ArrayList<>();
+        DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
+        for (int i = 0; i < model.getRowCount(); i++) {
+            list.add(new ImportCartItemDTO(
+                    model.getValueAt(i, 0).toString(),
+                    model.getValueAt(i, 1).toString(),
+                    model.getValueAt(i, 2).toString(),
+                    Integer.parseInt(model.getValueAt(i, 3).toString()),
+                    model.getValueAt(i, 4).toString()
+            ));
+        }
+        return list;
+    }
 }

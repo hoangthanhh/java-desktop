@@ -1,6 +1,7 @@
 package QLTV.view;
 
 import QLTV.Model.Account;
+import QLTV.Constant.AccountStatusEnum; // Import Enum trạng thái
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -44,7 +45,6 @@ public class FrmQLTK extends JPanel {
         lblWelcome.setForeground(COLOR_PRIMARY);
         lblWelcome.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
-        // THAY ĐỔI: Sử dụng GridBagLayout để căn chỉnh form nhập liệu cân đối
         JPanel pnlInput = new JPanel(new GridBagLayout());
         pnlInput.setBackground(COLOR_WHITE);
 
@@ -59,7 +59,6 @@ public class FrmQLTK extends JPanel {
                 BorderFactory.createEmptyBorder(15, 20, 15, 20)
         ));
 
-        // Khởi tạo các thành phần điều khiển
         txtTenND = createTextField();
         txtTenDN = createTextField();
         txtMatKhau = createTextField();
@@ -93,30 +92,19 @@ public class FrmQLTK extends JPanel {
         pnlGioiTinh.add(radNam);
         pnlGioiTinh.add(radNu);
 
-        // Thiết lập cấu hình GridBagConstraints để phân bổ tọa độ hiển thị
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 12, 6, 12); // Khoảng cách đệm giữa các ô nhập liệu
+        gbc.insets = new Insets(6, 12, 6, 12); 
 
-        // Hàng 1: Tên người dùng & Tên đăng nhập
         addInputGBC(pnlInput, "Tên người dùng (*):", txtTenND, 0, 0, gbc);
         addInputGBC(pnlInput, "Tên đăng nhập (*):", txtTenDN, 1, 0, gbc);
-
-        // Hàng 2: Mật khẩu & Email
         addInputGBC(pnlInput, "Mật khẩu (*):", txtMatKhau, 0, 1, gbc);
         addInputGBC(pnlInput, "Email (*):", txtEmail, 1, 1, gbc);
-
-        // Hàng 3: Số điện thoại & Tuổi
         addInputGBC(pnlInput, "Số điện thoại (*):", txtSDT, 0, 2, gbc);
         addInputGBC(pnlInput, "Tuổi :", txtTuoi, 1, 2, gbc);
-
-        // Hàng 4: Giới tính & Vai trò
         addInputGBC(pnlInput, "Giới tính :", pnlGioiTinh, 0, 3, gbc);
         addInputGBC(pnlInput, "Vai trò (*):", cboVaiTro, 1, 3, gbc);
-
-        // Hàng 5: Địa chỉ & Trạng thái
         addInputGBC(pnlInput, "Địa chỉ:", txtDiaChi, 0, 4, gbc);
         addInputGBC(pnlInput, "Trạng thái:", cboTrangThai, 1, 4, gbc);
-
 
         JPanel pnlBtn = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         pnlBtn.setOpaque(false);
@@ -238,7 +226,6 @@ public class FrmQLTK extends JPanel {
         return btn;
     }
 
-    // THÊM MỚI: Hàm bổ trợ chia GridBagLayout theo cặp nhãn - thành phần điều khiển
     private void addInputGBC(JPanel panel, String labelText, JComponent comp, int columnPair, int row, GridBagConstraints gbc) {
         JLabel lbl;
         if (labelText.contains("(*)")) {
@@ -249,18 +236,16 @@ public class FrmQLTK extends JPanel {
         }
         lbl.setFont(FONT_LABEL);
 
-        // 1. Cấu hình vị trí cho Nhãn (Label)
         gbc.gridx = columnPair * 2;
         gbc.gridy = row;
-        gbc.weightx = 0.0; // Nhãn giữ nguyên kích thước vừa đủ
+        gbc.weightx = 0.0; 
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.WEST;
         panel.add(lbl, gbc);
 
-        // 2. Cấu hình vị trí cho Thành phần nhập dữ liệu (Component)
         gbc.gridx = columnPair * 2 + 1;
         gbc.gridy = row;
-        gbc.weightx = 1.0; // Ô nhập liệu tự mở rộng chiếm không gian trống
+        gbc.weightx = 1.0; 
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
         panel.add(comp, gbc);
@@ -273,7 +258,8 @@ public class FrmQLTK extends JPanel {
         int stt = (currentPage - 1) * rowsPerPage + 1;
 
         for (Account acc : list) {
-            String strTrangThai = (acc.getStatus() == 1) ? "Hoạt động" : "Đã khóa";
+            String strTrangThai = acc.getStatus().getDescription();
+            
             model.addRow(new Object[]{
                 acc.getAccountId(),
                 stt++,
@@ -284,7 +270,7 @@ public class FrmQLTK extends JPanel {
                 acc.getGender(),
                 acc.getAddress(),
                 acc.getPhone(),
-                acc.getRole(),
+                acc.getRole().getValue(), // SỬA: Lấy chữ từ Enum để hiển thị lên bảng
                 strTrangThai
             });
         }

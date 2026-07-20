@@ -1,5 +1,7 @@
 package QLTV.Model;
 
+import QLTV.Constant.BookStatusEnum;
+
 public class Book {
 
     private String bookCode;          // masach
@@ -9,12 +11,12 @@ public class Book {
     private String category;        // the loai
     private int quantity;           // soluong
     private String bookImage;       // anh
-    private int status;             // trangthai
+    private BookStatusEnum status;             // trangthai
 
     public Book() {
     }
 
-    public Book(String bookCode, String title, String author, int publishYear, String category, int quantity, String bookImage, int status) {
+    public Book(String bookCode, String title, String author, int publishYear, String category, int quantity, String bookImage, BookStatusEnum status) {
         this.bookCode = bookCode;
         this.title = title;
         this.author = author;
@@ -81,11 +83,11 @@ public class Book {
         this.bookImage = bookImage;
     }
 
-    public int getStatus() {
+    public BookStatusEnum getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(BookStatusEnum status) {
         this.status = status;
     }
 }

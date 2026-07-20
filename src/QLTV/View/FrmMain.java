@@ -1,9 +1,9 @@
 package QLTV.View;
 
+import QLTV.Constant.RoleEnum; 
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.event.MenuEvent;
-import javax.swing.event.MenuListener;
 import java.awt.*;
 import java.time.LocalDate;
 
@@ -25,10 +25,8 @@ public class FrmMain extends JFrame {
     private JMenu mnuBaoCao;
 
     //========== MENU ITEM (Menu con) ==========
-    // Thuộc Hệ thống quản lý
     private JMenuItem mniTrangChu;
     private JMenuItem mniDangXuat;
-
 
     //========== CENTER ==========
     private JPanel pnlContent;
@@ -37,9 +35,9 @@ public class FrmMain extends JFrame {
     private JLabel lblStatus;
 
     private String username;
-    private String role;
+    private RoleEnum role; 
 
-    public FrmMain(String username, String role) {
+    public FrmMain(String username, RoleEnum role) {
         this.username = username;
         this.role = role;
 
@@ -48,7 +46,6 @@ public class FrmMain extends JFrame {
     }
 
     private void initComponents() {
-        // 1. Khởi tạo các Menu cha
         mnuHeThong = createMenu("Hệ thống quản lý");
         mnuTaiKhoan = createMenu("Quản lý tài khoản");
         mnuSach = createMenu("Quản lý sách");
@@ -57,7 +54,6 @@ public class FrmMain extends JFrame {
         mnuPhieuNhap = createMenu("Quản lý phiếu nhập");
         mnuBaoCao = createMenu("Báo cáo thống kê");
 
-        // 2. Khởi tạo Menu con cho Hệ thống quản lý
         mniTrangChu = createMenuItem("Trang chủ");
         mniDangXuat = createMenuItem("Đăng xuất");
 
@@ -65,8 +61,6 @@ public class FrmMain extends JFrame {
         mnuHeThong.addSeparator(); 
         mnuHeThong.add(mniDangXuat);
         mnuHeThong.addSeparator();
-
-        
     }
 
     private void initUI() {
@@ -93,8 +87,7 @@ public class FrmMain extends JFrame {
 
         setJMenuBar(menuBar);
 
-        // Phân quyền: Chỉ Quản trị viên mới thấy menu Quản lý tài khoản
-        if (!role.equalsIgnoreCase("Quản trị viên")) {
+        if (role != RoleEnum.ADMIN) {
             menuBar.remove(mnuTaiKhoan);
         }
 
@@ -102,7 +95,7 @@ public class FrmMain extends JFrame {
         pnlContent.setBackground(Color.WHITE);
         pnlContent.setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        resetToWelcomeScreen(); // Mặc định hiển thị màn hình chào mừng
+        resetToWelcomeScreen(); 
         add(pnlContent, BorderLayout.CENTER);
 
         //---------------- STATUS BAR ----------------
@@ -110,7 +103,8 @@ public class FrmMain extends JFrame {
         statusPanel.setBackground(new Color(245, 245, 245));
         statusPanel.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
 
-        lblStatus = new JLabel("Xin chào: " + username + " | " + role);
+        // SỬA: Gọi .getValue() để in chữ hiển thị "Quản trị viên" hoặc "Thủ thư"
+        lblStatus = new JLabel("Xin chào: " + username + " | " + role.getValue());
         JLabel lblDate = new JLabel(LocalDate.now().toString());
 
         statusPanel.add(lblStatus, BorderLayout.WEST);
@@ -119,7 +113,6 @@ public class FrmMain extends JFrame {
         add(statusPanel, BorderLayout.SOUTH);
     }
 
-    // Hàm tiện ích tạo Menu Cha
     private JMenu createMenu(String title) {
         JMenu menu = new JMenu(title);
         menu.setFont(MENU_FONT);
@@ -131,7 +124,6 @@ public class FrmMain extends JFrame {
         return menu;
     }
 
-    // Hàm tiện ích tạo Menu Con (Dropdown)
     private JMenuItem createMenuItem(String title) {
         JMenuItem menuItem = new JMenuItem(title);
         menuItem.setFont(MENU_ITEM_FONT);
@@ -140,9 +132,6 @@ public class FrmMain extends JFrame {
         return menuItem;
     }
 
-    
-
-    // Hàm nhúng Panel chức năng vào giữa màn hình
     public void setContentPanel(JPanel panel) {
         pnlContent.removeAll();
         pnlContent.add(panel, BorderLayout.CENTER);
@@ -150,7 +139,6 @@ public class FrmMain extends JFrame {
         pnlContent.repaint();
     }
 
-    // Hàm trả về giao diện Welcome
     public void resetToWelcomeScreen() {
         pnlContent.removeAll();
 
@@ -192,7 +180,7 @@ public class FrmMain extends JFrame {
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE
         );
-        return confirm == JOptionPane.YES_NO_OPTION; // Trả về true nếu bấm Yes
+        return confirm == JOptionPane.YES_NO_OPTION; 
     }
 
     public void closeAllWindows() {
@@ -201,109 +189,33 @@ public class FrmMain extends JFrame {
         }
     }
 
-    public JMenu getMnuHeThong() {
-        return mnuHeThong;
-    }
-
-    public void setMnuHeThong(JMenu mnuHeThong) {
-        this.mnuHeThong = mnuHeThong;
-    }
-
-    public JMenu getMnuTaiKhoan() {
-        return mnuTaiKhoan;
-    }
-
-    public void setMnuTaiKhoan(JMenu mnuTaiKhoan) {
-        this.mnuTaiKhoan = mnuTaiKhoan;
-    }
-
-    public JMenu getMnuSach() {
-        return mnuSach;
-    }
-
-    public void setMnuSach(JMenu mnuSach) {
-        this.mnuSach = mnuSach;
-    }
-
-    public JMenu getMnuHoiVien() {
-        return mnuHoiVien;
-    }
-
-    public void setMnuHoiVien(JMenu mnuHoiVien) {
-        this.mnuHoiVien = mnuHoiVien;
-    }
-
-    public JMenu getMnuLuotMuon() {
-        return mnuLuotMuon;
-    }
-
-    public void setMnuLuotMuon(JMenu mnuLuotMuon) {
-        this.mnuLuotMuon = mnuLuotMuon;
-    }
-
-    public JMenu getMnuPhieuNhap() {
-        return mnuPhieuNhap;
-    }
-
-    public void setMnuPhieuNhap(JMenu mnuPhieuNhap) {
-        this.mnuPhieuNhap = mnuPhieuNhap;
-    }
-
-    public JMenu getMnuBaoCao() {
-        return mnuBaoCao;
-    }
-
-    public void setMnuBaoCao(JMenu mnuBaoCao) {
-        this.mnuBaoCao = mnuBaoCao;
-    }
-
-    public JMenuItem getMniTrangChu() {
-        return mniTrangChu;
-    }
-
-    public void setMniTrangChu(JMenuItem mniTrangChu) {
-        this.mniTrangChu = mniTrangChu;
-    } 
-
-    public JMenuItem getMniDangXuat() {
-        return mniDangXuat;
-    }
-
-    public void setMniDangXuat(JMenuItem mniDangXuat) {
-        this.mniDangXuat = mniDangXuat;
-    }
-
-    public JPanel getPnlContent() {
-        return pnlContent;
-    }
-
-    public void setPnlContent(JPanel pnlContent) {
-        this.pnlContent = pnlContent;
-    }
-
-    public JLabel getLblStatus() {
-        return lblStatus;
-    }
-
-    public void setLblStatus(JLabel lblStatus) {
-        this.lblStatus = lblStatus;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
+    // --- GETTERS & SETTERS ---
+    public JMenu getMnuHeThong() { return mnuHeThong; }
+    public void setMnuHeThong(JMenu mnuHeThong) { this.mnuHeThong = mnuHeThong; }
+    public JMenu getMnuTaiKhoan() { return mnuTaiKhoan; }
+    public void setMnuTaiKhoan(JMenu mnuTaiKhoan) { this.mnuTaiKhoan = mnuTaiKhoan; }
+    public JMenu getMnuSach() { return mnuSach; }
+    public void setMnuSach(JMenu mnuSach) { this.mnuSach = mnuSach; }
+    public JMenu getMnuHoiVien() { return mnuHoiVien; }
+    public void setMnuHoiVien(JMenu mnuHoiVien) { this.mnuHoiVien = mnuHoiVien; }
+    public JMenu getMnuLuotMuon() { return mnuLuotMuon; }
+    public void setMnuLuotMuon(JMenu mnuLuotMuon) { this.mnuLuotMuon = mnuLuotMuon; }
+    public JMenu getMnuPhieuNhap() { return mnuPhieuNhap; }
+    public void setMnuPhieuNhap(JMenu mnuPhieuNhap) { this.mnuPhieuNhap = mnuPhieuNhap; }
+    public JMenu getMnuBaoCao() { return mnuBaoCao; }
+    public void setMnuBaoCao(JMenu mnuBaoCao) { this.mnuBaoCao = mnuBaoCao; }
+    public JMenuItem getMniTrangChu() { return mniTrangChu; }
+    public void setMniTrangChu(JMenuItem mniTrangChu) { this.mniTrangChu = mniTrangChu; } 
+    public JMenuItem getMniDangXuat() { return mniDangXuat; }
+    public void setMniDangXuat(JMenuItem mniDangXuat) { this.mniDangXuat = mniDangXuat; }
+    public JPanel getPnlContent() { return pnlContent; }
+    public void setPnlContent(JPanel pnlContent) { this.pnlContent = pnlContent; }
+    public JLabel getLblStatus() { return lblStatus; }
+    public void setLblStatus(JLabel lblStatus) { this.lblStatus = lblStatus; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
     
+    // Đã thay đổi String thành RoleEnum
+    public RoleEnum getRole() { return role; }
+    public void setRole(RoleEnum role) { this.role = role; }
 }

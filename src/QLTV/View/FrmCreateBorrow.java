@@ -1,5 +1,6 @@
 package QLTV.view;
 
+import QLTV.DTO.BorrowCartItemDTO;
 import com.toedter.calendar.JDateChooser;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -201,35 +202,41 @@ public class FrmCreateBorrow extends JDialog {
     }
 
     public int getSelectedQuantity() { return (Integer) cboSoLuong.getSelectedItem(); }
-    public void addRowToCart(Object[] row) { ((DefaultTableModel) tblCart.getModel()).addRow(row); }
+    public void addCartItem(BorrowCartItemDTO item) { 
+        ((DefaultTableModel) tblCart.getModel()).addRow(new Object[]{item.getBookId(), item.getBookTitle(), item.getQuantity()}); 
+    }
     
-    public void updateRowInCart(int row, Object[] data) {
+    public void updateCartItem(int row, BorrowCartItemDTO item) {
         DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
-        model.setValueAt(data[0], row, 0);
-        model.setValueAt(data[1], row, 1); 
-        model.setValueAt(data[2], row, 2); 
+        model.setValueAt(item.getBookId(), row, 0);
+        model.setValueAt(item.getBookTitle(), row, 1); 
+        model.setValueAt(item.getQuantity(), row, 2); 
     }
     
     public void removeRowInCart(int row) { ((DefaultTableModel) tblCart.getModel()).removeRow(row); }
     public int getSelectedCartRow() { return tblCart.getSelectedRow(); }
     public void clearCartSelection() { tblCart.clearSelection(); }
     
-    public List<Object[]> getCartData() {
-        List<Object[]> list = new ArrayList<>();
+    public java.util.List<BorrowCartItemDTO> getCartData() {
+        java.util.List<BorrowCartItemDTO> list = new java.util.ArrayList<>();
         DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
         for (int i = 0; i < model.getRowCount(); i++) {
-            list.add(new Object[]{ model.getValueAt(i, 0), model.getValueAt(i, 1), model.getValueAt(i, 2) });
+            list.add(new BorrowCartItemDTO(
+                model.getValueAt(i, 0).toString(),
+                model.getValueAt(i, 1).toString(),
+                Integer.parseInt(model.getValueAt(i, 2).toString())
+            ));
         }
         return list;
     }
     
     public void fillCartRowToForm(int row) {
-        String maSach = tblCart.getValueAt(row, 0).toString();
-        String tenSach = tblCart.getValueAt(row, 1).toString();
-        int sl = Integer.parseInt(tblCart.getValueAt(row, 2).toString()); 
+        String bookId = tblCart.getValueAt(row, 0).toString();
+        String bookTitle = tblCart.getValueAt(row, 1).toString();
+        int quantity = Integer.parseInt(tblCart.getValueAt(row, 2).toString()); 
         
-        txtSach.setText(tenSach + " - " + maSach);
-        cboSoLuong.setSelectedItem(sl);
+        txtSach.setText(bookTitle + " - " + bookId);
+        cboSoLuong.setSelectedItem(quantity);
     }
 
     public void showMessage(String msg) { JOptionPane.showMessageDialog(this, msg, "Thông báo", JOptionPane.INFORMATION_MESSAGE); }

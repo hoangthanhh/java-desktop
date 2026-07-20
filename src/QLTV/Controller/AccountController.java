@@ -3,8 +3,9 @@ package QLTV.Controller;
 import QLTV.Model.Account;
 import QLTV.Service.AccountService;
 import QLTV.Util.DataValidator;
+import QLTV.Constant.AccountStatusEnum;
+import QLTV.Constant.RoleEnum; // Import RoleEnum
 import QLTV.view.FrmQLTK;
-
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
@@ -53,17 +54,12 @@ public class AccountController {
     private void loadTableData() {
         try {
             totalPages = accountService.getTotalPages(currentKeyword, rowsPerPage);
-            if (totalPages == 0) {
-                totalPages = 1;
-            }
-            if (currentPage > totalPages) {
-                currentPage = totalPages;
-            }
+            if (totalPages == 0) totalPages = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
 
             view.updatePaginationLabel(currentPage, totalPages);
 
             List<Account> listAcc = accountService.getAccountsByPage(currentKeyword, currentPage, rowsPerPage);
-
             view.showTableData(listAcc, currentPage, rowsPerPage);
 
         } catch (Exception ex) {
@@ -83,8 +79,9 @@ public class AccountController {
         account.setGender(view.getGioiTinh());
         account.setAddress(view.getDiaChi());
         account.setPhone(view.getSDT());
-        account.setRole(view.getVaiTro());
-        account.setStatus(view.getTrangThai()); 
+        
+        account.setRole(RoleEnum.fromValue(view.getVaiTro()));
+        account.setStatus(AccountStatusEnum.fromValue(view.getTrangThai())); 
 
         String ageStr = view.getTuoiStr();
         if (!DataValidator.isEmpty(ageStr)) {

@@ -1,8 +1,6 @@
 package QLTV.Util;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
 public class DataValidator {
@@ -16,7 +14,7 @@ public class DataValidator {
             return false;
         }
         try {
-            Integer.parseInt(data.trim());
+            Integer.valueOf(data.trim());
             return true;
         } catch (NumberFormatException e) {
             return false;

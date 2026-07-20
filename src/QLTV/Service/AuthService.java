@@ -13,7 +13,6 @@ public class AuthService {
         this.passwordUtil = new PasswordUtil();
     }
 
-    // Đăng nhập
     public Account authenticate(String username, String password) throws Exception {
         if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
             throw new Exception("Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu!");

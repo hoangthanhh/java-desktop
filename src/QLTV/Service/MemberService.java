@@ -2,7 +2,7 @@ package QLTV.Service;
 
 import QLTV.DAO.MemberDAO;
 import QLTV.Model.Member;
-import QLTV.Model.MemberStatus;
+import QLTV.Constant.MemberStatusEnum;
 import QLTV.Util.DataValidator;
 import java.util.List;
 
@@ -43,8 +43,8 @@ public class MemberService {
             throw new Exception("Mã hội viên này đã tồn tại trong hệ thống!");
         }
         
-        if (member.getStatus() == MemberStatus.INACTIVE.getValue()) {
-            throw new Exception("Chỉ được phép thêm mới hội viên ở trạng thái Hoạt động (Active)!");
+        if (member.getStatus() == MemberStatusEnum.INACTIVE) {
+            throw new Exception("Chỉ được phép thêm mới hội viên ở trạng thái Active!");
         }
 
         if (!memberDAO.insert(member)) {
@@ -55,7 +55,7 @@ public class MemberService {
     public void updateMember(Member member) throws Exception {
         validateMemberData(member);
         
-        if (member.getStatus() == MemberStatus.INACTIVE.getValue()) {
+        if (member.getStatus() == MemberStatusEnum.INACTIVE) {
             if (memberDAO.isMemberCurrentlyBorrowed(member.getMemberId())) {
                 throw new Exception("Không thể khóa hội viên này vì đang mượn sách chưa trả!");
             }
@@ -70,7 +70,7 @@ public class MemberService {
         Member targetMember = memberDAO.selectById(memberId);
         
         if (targetMember != null) {
-            if (targetMember.getStatus() == MemberStatus.INACTIVE.getValue()) {
+            if (targetMember.getStatus() == MemberStatusEnum.INACTIVE) {
                 throw new Exception("Hội viên này đã bị khóa từ trước!");
             }
         }
@@ -92,6 +92,11 @@ public class MemberService {
         if (!DataValidator.isValidCode(member.getMemberId())) {
             throw new Exception("Mã hội viên chỉ được chứa chữ và số, không có khoảng trắng!");
         }
+        
+        if (!DataValidator.isValidName(member.getFullName())) {
+            throw new Exception("Định dạng tên hội viên không hợp lệ!");
+        }
+        
 
         if (member.getAge() != 0) {
             if (!DataValidator.isValidAge(String.valueOf(member.getAge()))) {

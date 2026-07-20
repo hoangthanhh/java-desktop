@@ -5,7 +5,6 @@ import QLTV.Service.AuthService;
 import QLTV.View.FrmLogin;
 import QLTV.View.FrmMain;
 
-
 public class LoginController {
 
     private FrmLogin loginView;
@@ -14,7 +13,6 @@ public class LoginController {
     public LoginController(FrmLogin loginView) {
         this.loginView = loginView;
         this.authService = new AuthService();
-
         initEvents();
     }
 
@@ -26,13 +24,10 @@ public class LoginController {
         String username = loginView.getUsername();
         String password = loginView.getPassword();
 
-        
-
         try {
             Account acc = authService.authenticate(username, password);
 
             loginView.showMessage("Đăng nhập thành công! Chào mừng " + acc.getFullName());
-
             loginView.dispose();
             
             FrmMain mainView = new FrmMain(acc.getFullName(), acc.getRole());

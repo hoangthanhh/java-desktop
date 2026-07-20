@@ -1,23 +1,26 @@
 package QLTV.Model;
 
+import QLTV.Constant.AccountStatusEnum;
+import QLTV.Constant.RoleEnum;
+
 public class Account {
 
     private int accountId;          // idtk
     private String fullName;        // tennd
     private String username;        // tendn
     private String password;        // mk
-    private String email;           
+    private String email;
     private int age;                // tuoi
     private String gender;          // gioitinh
     private String address;         // diachi
     private String phone;           // sdt
-    private String role;            // vaitro
-    private int status;             // 1: Active, 0: Inactive
+    private RoleEnum role;          // role
+    private AccountStatusEnum status;
 
     public Account() {
     }
 
-    public Account(int accountId, String fullName, String username, String password, String email, int age, String gender, String address, String phone, String role, int status) {
+    public Account(int accountId, String fullName, String username, String password, String email, int age, String gender, String address, String phone, RoleEnum role, AccountStatusEnum status) {
         this.accountId = accountId;
         this.fullName = fullName;
         this.username = username;
@@ -103,19 +106,20 @@ public class Account {
         this.phone = phone;
     }
 
-    public String getRole() {
+    // SỬA GETTER/SETTER CHO ROLE
+    public RoleEnum getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(RoleEnum role) {
         this.role = role;
     }
 
-    public int getStatus() {
+    public AccountStatusEnum getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(AccountStatusEnum status) {
         this.status = status;
     }
 }

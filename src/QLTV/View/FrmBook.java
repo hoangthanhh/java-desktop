@@ -259,7 +259,7 @@ public class FrmBook extends JPanel {
         model.setRowCount(0);
         int stt = (currentPage - 1) * rowsPerPage + 1;
         for (Book b : list) {
-            String strTrangThai = (b.getStatus() == 1) ? "Hoạt động" : "Ngừng sử dụng";
+            String strTrangThai = b.getStatus().getDescription();
             model.addRow(new Object[]{
                 stt++,
                 b.getBookCode(),
@@ -273,10 +273,10 @@ public class FrmBook extends JPanel {
             });
         }
 
-        // Ẩn cột Ảnh (Index 8)
-        table.getColumnModel().getColumn(8).setMinWidth(0);
-        table.getColumnModel().getColumn(8).setMaxWidth(0);
-        table.getColumnModel().getColumn(8).setWidth(0);
+        // Ẩn cột Ảnh 
+//        table.getColumnModel().getColumn(8).setMinWidth(0);
+//        table.getColumnModel().getColumn(8).setMaxWidth(0);
+//        table.getColumnModel().getColumn(8).setWidth(0);
     }
 
     public void addTableMouseListener(MouseAdapter adapter) {

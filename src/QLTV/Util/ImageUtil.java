@@ -3,6 +3,7 @@ package QLTV.Util;
 import java.awt.Image;
 import java.io.*;
 import java.nio.file.*;
+import java.util.UUID; 
 import javax.swing.ImageIcon;
 
 public class ImageUtil {
@@ -14,23 +15,22 @@ public class ImageUtil {
         try {
             File dir = new File(IMAGE_DIR);
 
-            // Nếu ổ cứng chưa có thư mục này thì tự động tạo mới
             if (!dir.exists()) {
                 dir.mkdirs();
             }
 
-            // Đặt tên file 
-            String fileName = sourceFile.getName();
+            // Ví dụ: 550e8400-e29b-41d4-a716-446655440000_anhsach.jpg
+            String uniquePrefix = UUID.randomUUID().toString();
+            String fileName = uniquePrefix + "_" + sourceFile.getName();
+            
             Path dest = Paths.get(IMAGE_DIR, fileName);
 
-            // Copy file từ nơi chọn vào ổ lưu trữ
             Files.copy(
                     sourceFile.toPath(),
                     dest,
                     StandardCopyOption.REPLACE_EXISTING
             );
 
-            // Chỉ cần trả về tên file để lưu vào Database 
             return fileName;
 
         } catch (Exception e) {
@@ -45,7 +45,6 @@ public class ImageUtil {
                 return null;
             }
             
-            // Lấy lại ảnh từ đường dẫn tuyệt đối trên ổ cứng
             String actualPath = IMAGE_DIR + File.separator + imageName;
             
             File file = new File(actualPath);

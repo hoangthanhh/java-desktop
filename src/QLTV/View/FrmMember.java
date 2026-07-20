@@ -1,14 +1,11 @@
 package QLTV.view;
 
 import QLTV.Model.Member;
-import QLTV.Model.MemberStatus;
-
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
 import java.util.List;
 
 public class FrmMember extends JPanel {
@@ -22,7 +19,7 @@ public class FrmMember extends JPanel {
     private JTextField txtMaHV, txtTenHV, txtTuoi, txtDiaChi, txtSDT;
     private JRadioButton radNam, radNu;
     private ButtonGroup bgGioiTinh;
-    private JComboBox<String> cboTrangThai; // Thêm ComboBox Trạng thái
+    private JComboBox<String> cboTrangThai; // Bổ sung ComboBox trạng thái
 
     private final Color COLOR_PRIMARY = new Color(0, 123, 255);
     private final Color COLOR_BG = new Color(245, 247, 250);
@@ -45,6 +42,7 @@ public class FrmMember extends JPanel {
         lblWelcome.setForeground(COLOR_PRIMARY);
         lblWelcome.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
+        // CHUYỂN SANG GRIDBAGLAYOUT ĐỂ CĂN CHỈNH GIỐNG ACCOUNT
         JPanel pnlInput = new JPanel(new GridBagLayout());
         pnlInput.setBackground(COLOR_WHITE);
 
@@ -56,7 +54,7 @@ public class FrmMember extends JPanel {
         titledBorder.setTitleColor(COLOR_PRIMARY);
         pnlInput.setBorder(BorderFactory.createCompoundBorder(
                 titledBorder,
-                BorderFactory.createEmptyBorder(15, 20, 15, 20)
+                BorderFactory.createEmptyBorder(12, 15, 12, 15)
         ));
 
         txtMaHV = createTextField();
@@ -83,28 +81,20 @@ public class FrmMember extends JPanel {
         pnlGioiTinh.add(radNam);
         pnlGioiTinh.add(radNu);
 
-        // Khởi tạo ComboBox Trạng Thái
-        cboTrangThai = new JComboBox<>(new String[]{"Hoạt động (Active)", "Đã khóa (Inactive)"});
+        cboTrangThai = new JComboBox<>(new String[]{"ACTIVE", "INACTIVE"});
         cboTrangThai.setFont(FONT_NORMAL);
         cboTrangThai.setBackground(COLOR_WHITE);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(6, 12, 6, 12);
 
-        // Hàng 1
         addInputGBC(pnlInput, "Mã hội viên (*):", txtMaHV, 0, 0, gbc);
         addInputGBC(pnlInput, "Tên hội viên (*):", txtTenHV, 1, 0, gbc);
-
-        // Hàng 2
         addInputGBC(pnlInput, "Số điện thoại (*):", txtSDT, 0, 1, gbc);
-        addInputGBC(pnlInput, "Tuổi:", txtTuoi, 1, 1, gbc);
-
-        // Hàng 3
-        addInputGBC(pnlInput, "Giới tính:", pnlGioiTinh, 0, 2, gbc);
-        addInputGBC(pnlInput, "Địa chỉ:", txtDiaChi, 1, 2, gbc);
-
-        // Hàng 4
-        addInputGBC(pnlInput, "Trạng thái:", cboTrangThai, 0, 3, gbc);
+        addInputGBC(pnlInput, "Tuổi :", txtTuoi, 1, 1, gbc);
+        addInputGBC(pnlInput, "Giới tính :", pnlGioiTinh, 0, 2, gbc);
+        addInputGBC(pnlInput, "Địa chỉ :", txtDiaChi, 1, 2, gbc);
+        addInputGBC(pnlInput, "Trạng thái :", cboTrangThai, 0, 3, gbc);
 
         JPanel pnlBtn = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         pnlBtn.setOpaque(false);
@@ -201,29 +191,6 @@ public class FrmMember extends JPanel {
         add(pnlCenter, BorderLayout.CENTER);
     }
 
-    private JTextField createTextField() {
-        JTextField txt = new JTextField();
-        txt.setFont(FONT_NORMAL);
-        txt.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(204, 204, 204)),
-                BorderFactory.createEmptyBorder(4, 8, 4, 8)
-        ));
-        return txt;
-    }
-
-    private JButton createButton(String text, Color bg) {
-        JButton btn = new JButton(text);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btn.setBackground(bg);
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setOpaque(true);
-        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
-        return btn;
-    }
-
     private void addInputGBC(JPanel panel, String labelText, JComponent comp, int columnPair, int row, GridBagConstraints gbc) {
         JLabel lbl;
         if (labelText.contains("(*)")) {
@@ -249,23 +216,43 @@ public class FrmMember extends JPanel {
         panel.add(comp, gbc);
     }
 
+    private JTextField createTextField() {
+        JTextField txt = new JTextField();
+        txt.setFont(FONT_NORMAL);
+        txt.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(204, 204, 204)),
+                BorderFactory.createEmptyBorder(4, 8, 4, 8)
+        ));
+        return txt;
+    }
+
+    private JButton createButton(String text, Color bg) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setOpaque(true);
+        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        return btn;
+    }
+
     public void showTableData(List<Member> list, int currentPage, int rowsPerPage) {
         DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);
         int stt = (currentPage - 1) * rowsPerPage + 1;
         for (Member m : list) {
-            String strTrangThai = (m.getStatus() == MemberStatus.ACTIVE.getValue()) ? "Hoạt động" : "Đã khóa";
+            String strTrangThai = m.getStatus().getDescription();
             model.addRow(new Object[]{
-                stt++,
-                m.getMemberId(), m.getFullName(), m.getGender(),
-                m.getAge() == 0 ? "" : m.getAge(),
-                m.getAddress(), m.getPhone(),
-                strTrangThai
+                stt++, m.getMemberId(), m.getFullName(), m.getGender(),
+                m.getAge() == 0 ? "" : m.getAge(), m.getAddress(), m.getPhone(), strTrangThai
             });
         }
     }
 
-    public void addTableMouseListener(MouseAdapter adapter) {
+    public void addTableMouseListener(java.awt.event.MouseAdapter adapter) {
         table.addMouseListener(adapter);
     }
 
@@ -286,7 +273,7 @@ public class FrmMember extends JPanel {
         txtTuoi.setText("");
         txtDiaChi.setText("");
         txtSDT.setText("");
-        cboTrangThai.setSelectedIndex(0); // Reset combobox
+        cboTrangThai.setSelectedIndex(0);
         table.clearSelection();
     }
 
@@ -343,7 +330,7 @@ public class FrmMember extends JPanel {
     }
 
     public int getTrangThai() {
-        return cboTrangThai.getSelectedIndex() == 0 ? MemberStatus.ACTIVE.getValue() : MemberStatus.INACTIVE.getValue();
+        return cboTrangThai.getSelectedIndex() == 0 ? 1 : 0;
     }
 
     public void updatePaginationLabel(int current, int total) {

@@ -1,5 +1,7 @@
 package QLTV.Controller;
 
+import QLTV.DTO.ImportDetailDTO;
+import QLTV.DTO.ImportReceiptDTO;
 import QLTV.Service.ImportReceiptService;
 import QLTV.view.FrmCreateImport;
 import QLTV.view.FrmImportDetail;
@@ -16,6 +18,8 @@ public class ImportReceiptController {
     private final int rowsPerPage = 15;
     private int totalPages = 1;
     private String currentKeyword = "";
+
+    private static final int COL_RECEIPT_ID = 1;
 
     private int currentLoggedInUserId;
 
@@ -59,18 +63,12 @@ public class ImportReceiptController {
     private void loadTableData() {
         try {
             totalPages = importService.getTotalPages(currentKeyword, rowsPerPage);
-
-            if (totalPages == 0) {
-                totalPages = 1;
-            }
-
-            if (currentPage > totalPages) {
-                currentPage = totalPages;
-            }
+            if (totalPages == 0) totalPages = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
 
             view.getLblTrang().setText("Trang " + currentPage + " / " + totalPages);
 
-            List<Object[]> list = importService.getImportReceiptsByPage(currentKeyword, currentPage, rowsPerPage);
+            List<ImportReceiptDTO> list = importService.getImportReceiptsByPage(currentKeyword, currentPage, rowsPerPage);
             view.showTableData(list, currentPage, rowsPerPage);
 
         } catch (Exception ex) {
@@ -81,9 +79,7 @@ public class ImportReceiptController {
     private void handleShowCreateDialog() {
         java.awt.Frame parentFrame = (java.awt.Frame) SwingUtilities.getWindowAncestor(view);
         FrmCreateImport createView = new FrmCreateImport(parentFrame);
-
         new CreateImportController(createView, this.currentLoggedInUserId, () -> loadTableData());
-
         createView.setVisible(true);
     }
 
@@ -94,10 +90,10 @@ public class ImportReceiptController {
             return;
         }
 
-        String maPn = view.getTable().getValueAt(selectedRow, 1).toString();
+        String receiptId = view.getTable().getValueAt(selectedRow, COL_RECEIPT_ID).toString();
 
         try {
-            List<Object[]> details = importService.getImportDetails(maPn);
+            List<ImportDetailDTO> details = importService.getImportDetails(receiptId);
 
             if (details == null || details.isEmpty()) {
                 view.showWarningMessage("Không tìm thấy dữ liệu chi tiết cho phiếu nhập này!");
@@ -105,7 +101,7 @@ public class ImportReceiptController {
             }
 
             java.awt.Frame parent = (java.awt.Frame) SwingUtilities.getWindowAncestor(view);
-            FrmImportDetail detailDialog = new FrmImportDetail(parent, maPn, details);
+            FrmImportDetail detailDialog = new FrmImportDetail(parent, receiptId, details);
             detailDialog.setVisible(true);
 
         } catch (Exception ex) {

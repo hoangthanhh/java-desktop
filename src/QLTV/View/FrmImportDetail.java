@@ -1,5 +1,6 @@
 package QLTV.view;
 
+import QLTV.DTO.ImportDetailDTO;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -7,14 +8,15 @@ import java.awt.*;
 import java.util.List;
 
 public class FrmImportDetail extends JDialog {
+
     private JTable tblDetails;
 
-    public FrmImportDetail(Frame parent, String maPn, List<Object[]> details) {
+    public FrmImportDetail(Frame parent, String receiptId, List<ImportDetailDTO> details) {
         super(parent, "Chi tiết phiếu nhập", true);
-        initUI(maPn, details);
+        initUI(receiptId, details);
     }
 
-    private void initUI(String maPn, List<Object[]> details) {
+    private void initUI(String maPn, List<ImportDetailDTO> details) {
         setSize(650, 450);
         setLocationRelativeTo(getParent());
         setLayout(new BorderLayout());
@@ -26,7 +28,7 @@ public class FrmImportDetail extends JDialog {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(113, 89, 193)); 
+                g2.setColor(new Color(113, 89, 193));
                 g2.fillRoundRect(0, 0, getWidth(), getHeight() + 20, 15, 15);
                 g2.dispose();
             }
@@ -47,7 +49,7 @@ public class FrmImportDetail extends JDialog {
         tblDetails.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         tblDetails.setRowHeight(30);
         tblDetails.setSelectionBackground(new Color(204, 229, 255));
-        
+
         JTableHeader header = tblDetails.getTableHeader();
         header.setPreferredSize(new Dimension(header.getWidth(), 35));
         javax.swing.table.DefaultTableCellRenderer headerRenderer = new javax.swing.table.DefaultTableCellRenderer();
@@ -58,17 +60,19 @@ public class FrmImportDetail extends JDialog {
         tblDetails.getTableHeader().setDefaultRenderer(headerRenderer);
 
         tblDetails.setModel(new DefaultTableModel(
-            new Object[][]{},
-            new String[]{"Mã sách", "Tên sách", "Số lượng nhập"}
-        ){
-            @Override public boolean isCellEditable(int row, int column) { return false; }
+                new Object[][]{}, new String[]{"Mã sách", "Tên sách", "Số lượng nhập"}
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
         });
-        
+
         // Đổ dữ liệu
         DefaultTableModel model = (DefaultTableModel) tblDetails.getModel();
-        for (Object[] row : details) {
-            model.addRow(row);
-        }
+        details.stream().forEach(dto -> {
+            model.addRow(new Object[]{dto.getBookId(), dto.getBookTitle(), dto.getQuantity()});
+        });
 
         JScrollPane scroll = new JScrollPane(tblDetails);
         scroll.getViewport().setBackground(Color.WHITE);
@@ -87,7 +91,7 @@ public class FrmImportDetail extends JDialog {
         btnClose.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
         btnClose.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnClose.setUI(new javax.swing.plaf.basic.BasicButtonUI());
-        btnClose.addActionListener(e -> dispose()); 
+        btnClose.addActionListener(e -> dispose());
 
         pnlFooter.add(btnClose);
 

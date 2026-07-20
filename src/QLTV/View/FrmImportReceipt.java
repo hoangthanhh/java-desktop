@@ -1,5 +1,6 @@
 package QLTV.view;
 
+import QLTV.DTO.ImportReceiptDTO;
 import QLTV.Model.ImportReceipt;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -141,23 +142,20 @@ public class FrmImportReceipt extends JPanel {
         return btn;
     }
 
-    public void showTableData(List<Object[]> formattedList, int currentPage, int rowsPerPage) {
+    public void showTableData(java.util.List<ImportReceiptDTO> list, int currentPage, int rowsPerPage) {
         DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);
+        java.util.concurrent.atomic.AtomicInteger stt = new java.util.concurrent.atomic.AtomicInteger((currentPage - 1) * rowsPerPage + 1);
 
-        int stt = (currentPage - 1) * rowsPerPage + 1;
-
-        for (Object[] row : formattedList) {
-            ImportReceipt pn = (ImportReceipt) row[0];
-
+        list.stream().forEach(dto -> {
             model.addRow(new Object[]{
-                stt++,
-                pn.getReceiptId(),
-                pn.getImportDate(),
-                row[1],
-                row[2]
+                stt.getAndIncrement(),
+                dto.getReceiptId(),
+                dto.getImportDate().toString(),
+                dto.getCreatorName(),
+                dto.getTotalQuantity()
             });
-        }
+        });
     }
 
     // --- CÁC HÀM GIAO TIẾP DIALOG THÔNG BÁO ---

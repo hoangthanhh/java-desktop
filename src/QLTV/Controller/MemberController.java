@@ -3,6 +3,7 @@ package QLTV.Controller;
 import QLTV.Model.Member;
 import QLTV.Service.MemberService;
 import QLTV.Util.DataValidator;
+import QLTV.Constant.MemberStatusEnum; // Thêm import Enum
 import QLTV.view.FrmMember;
 
 import java.awt.event.MouseAdapter;
@@ -76,7 +77,9 @@ public class MemberController {
         member.setGender(view.getGioiTinh());
         member.setAddress(view.getDiaChi());
         member.setPhone(view.getSDT());
-        member.setStatus(view.getTrangThai());
+        
+        // Chuyển đổi số nguyên từ View thành Enum
+        member.setStatus(MemberStatusEnum.fromValue(view.getTrangThai()));
 
         String ageStr = view.getTuoiStr();
         if (!DataValidator.isEmpty(ageStr)) {

@@ -2,11 +2,10 @@ package QLTV.Service;
 
 import QLTV.DAO.AccountDAO;
 import QLTV.Model.Account;
-import QLTV.Model.Role; 
-import QLTV.Model.AccountStatus;
+import QLTV.Constant.RoleEnum; 
+import QLTV.Constant.AccountStatusEnum;
 import QLTV.Util.DataValidator;
 import QLTV.Util.PasswordUtil;
-
 import java.util.List;
 
 public class AccountService {
@@ -38,7 +37,7 @@ public class AccountService {
             throw new Exception("Mật khẩu phải có ít nhất 6 ký tự và không chứa ký tự đặc biệt!");
         }
         
-        if (account.getStatus() == AccountStatus.INACTIVE.getValue()) {
+        if (account.getStatus() == AccountStatusEnum.INACTIVE) {
             throw new Exception("Chỉ được phép thêm mới tài khoản ở trạng thái Active!");
         }
 
@@ -54,11 +53,11 @@ public class AccountService {
         validateAccountData(account, account.getAccountId());
         Account oldAccount = accountDAO.selectById(account.getAccountId());
         
-        if (oldAccount != null && Role.ADMIN.equalsName(oldAccount.getRole())) {
-            if (!Role.ADMIN.equalsName(account.getRole())) {
+        if (oldAccount != null && oldAccount.getRole() == RoleEnum.ADMIN) {
+            if (account.getRole() != RoleEnum.ADMIN) {
                 throw new Exception("Hệ thống không cho phép hạ quyền của tài khoản Quản trị viên!");
             }
-            if (account.getStatus() == AccountStatus.INACTIVE.getValue()) {
+            if (account.getStatus() == AccountStatusEnum.INACTIVE) {
                 throw new Exception("Không được vô hiệu hóa tài khoản Quản trị viên!");
             }
         }
@@ -76,11 +75,12 @@ public class AccountService {
         Account targetAccount = accountDAO.selectById(targetAccountId);
         
         if (targetAccount != null) {
-            if (targetAccount.getStatus() == AccountStatus.INACTIVE.getValue()) {
+            if (targetAccount.getStatus() == AccountStatusEnum.INACTIVE) {
                 throw new Exception("Tài khoản này đã bị vô hiệu hóa từ trước!");
             }
             
-            if (Role.ADMIN.equalsName(targetAccount.getRole())) {
+            // Kiểm tra quyền Admin bằng Enum trực tiếp
+            if (targetAccount.getRole() == RoleEnum.ADMIN) {
                 throw new Exception("Hệ thống không cho phép vô hiệu hóa tài khoản Quản trị viên!");
             }
         }
@@ -94,9 +94,7 @@ public class AccountService {
         if (!DataValidator.isValidPassword(newPassword)) {
             throw new Exception("Mật khẩu mới phải có ít nhất 6 ký tự và không chứa khoảng trắng!");
         }
-
         String hashedPass = passwordUtil.hashPassword(newPassword);
-
         if (!accountDAO.updatePassword(accountId, hashedPass)) {
             throw new Exception("Lỗi cơ sở dữ liệu khi đặt lại mật khẩu!");
         }
@@ -107,12 +105,16 @@ public class AccountService {
                 || DataValidator.isEmpty(account.getUsername())
                 || DataValidator.isEmpty(account.getEmail())
                 || DataValidator.isEmpty(account.getPhone())
-                || DataValidator.isEmpty(account.getRole())) {
+                || account.getRole() == null) {
             throw new Exception("Vui lòng nhập đầy đủ thông tin bắt buộc!");
         }
 
         if (!DataValidator.isValidCode(account.getUsername())) {
             throw new Exception("Định dạng tên đăng nhập không hợp lệ!");
+        }
+        
+        if (!DataValidator.isValidName(account.getFullName())) {
+            throw new Exception("Định dạng tên người dùng không hợp lệ!");
         }
 
         if (!DataValidator.isEmail(account.getEmail())) {

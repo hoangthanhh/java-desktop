@@ -1,5 +1,6 @@
 package QLTV.Model;
 
+import QLTV.Constant.BorrowStatusEnum;
 import java.time.LocalDate;
 
 public class BorrowRecord {
@@ -10,13 +11,13 @@ public class BorrowRecord {
     private LocalDate borrowDate;       // tg_muon
     private LocalDate dueDate;          // hantra
     private LocalDate returnDate;       // tg_tra_tt
-    private double fine;        // Default 0 phiphat
-    private int status;         // trangthai
+    private double fine;                // Default 0 phiphat
+    private BorrowStatusEnum status;    
 
     public BorrowRecord() {
     }
 
-    public BorrowRecord(String borrowId, String memberId, int accountId, LocalDate borrowDate, LocalDate dueDate, LocalDate returnDate, double fine, int status) {
+    public BorrowRecord(String borrowId, String memberId, int accountId, LocalDate borrowDate, LocalDate dueDate, LocalDate returnDate, double fine, BorrowStatusEnum status) {
         this.borrowId = borrowId;
         this.memberId = memberId;
         this.accountId = accountId;
@@ -83,11 +84,11 @@ public class BorrowRecord {
         this.fine = fine;
     }
 
-    public int getStatus() {
+    public BorrowStatusEnum getStatus() {
         return status;
     }
 
-    public void setStatus(int status) {
+    public void setStatus(BorrowStatusEnum status) {
         this.status = status;
     }
 }

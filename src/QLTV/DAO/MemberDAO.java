@@ -1,7 +1,8 @@
 package QLTV.DAO;
 
+import QLTV.Constant.MemberStatusEnum;
 import QLTV.Model.Member;
-import QLTV.Model.MemberStatus; // Import Enum
+import QLTV.Constant.BorrowStatusEnum;
 import QLTV.DB.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,15 +16,12 @@ public class MemberDAO {
     public List<Member> selectByPage(String keyword, int pageNumber, int rowsPerPage) {
         List<Member> list = new ArrayList<>();
         int offset = (pageNumber - 1) * rowsPerPage;
-
         String sql = """
                      SELECT * FROM member 
                      WHERE (member_id LIKE ? OR full_name LIKE ? OR phone LIKE ? OR address LIKE ?) 
                      ORDER BY member_id ASC LIMIT ?, ?
                      """;
-
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-
             String searchPattern = "%" + keyword + "%";
             ps.setString(1, searchPattern);
             ps.setString(2, searchPattern);
@@ -31,7 +29,6 @@ public class MemberDAO {
             ps.setString(4, searchPattern);
             ps.setInt(5, offset);
             ps.setInt(6, rowsPerPage);
-
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapResultSetToMember(rs));
@@ -45,19 +42,44 @@ public class MemberDAO {
 
     public List<Member> getAllForCombo() {
         List<Member> list = new ArrayList<>();
-        String sql = """
-                     SELECT member_id, full_name 
-                     FROM member 
-                     WHERE status = ?
-                     """;
+        String sql = "SELECT member_id, full_name FROM member WHERE status = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, MemberStatus.ACTIVE.getValue());
+
+            ps.setInt(1, MemberStatusEnum.ACTIVE.getValue()); // Dùng Enum
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Member m = new Member();
                     m.setMemberId(rs.getString("member_id"));
                     m.setFullName(rs.getString("full_name"));
                     list.add(m);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public List<Member> selectActiveByPage(String keyword, int pageNumber, int rowsPerPage) {
+        List<Member> list = new ArrayList<>();
+        int offset = (pageNumber - 1) * rowsPerPage;
+        String sql = """
+                     SELECT * FROM member WHERE status = ? AND 
+                     (member_id LIKE ? OR full_name LIKE ? OR phone LIKE ? OR address LIKE ?) 
+                     ORDER BY member_id ASC LIMIT ?, ?
+                     """;
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, MemberStatusEnum.ACTIVE.getValue());
+            String searchPattern = "%" + keyword + "%";
+            for (int i = 2; i <= 5; i++) {
+                ps.setString(i, searchPattern);
+            }
+            ps.setInt(6, offset);
+            ps.setInt(7, rowsPerPage);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapResultSetToMember(rs));
                 }
             }
         } catch (Exception e) {
@@ -88,6 +110,30 @@ public class MemberDAO {
         return total;
     }
 
+    public int getTotalActiveRows(String keyword) {
+        int total = 0;
+        String sql = """
+                     SELECT COUNT(*) FROM member 
+                     WHERE status = ? AND 
+                     (member_id LIKE ? OR full_name LIKE ? OR phone LIKE ? OR address LIKE ?)
+                     """;
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, MemberStatusEnum.ACTIVE.getValue());
+            String searchPattern = "%" + keyword + "%";
+            for (int i = 2; i <= 5; i++) {
+                ps.setString(i, searchPattern);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    total = rs.getInt(1);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return total;
+    }
+
     public boolean insert(Member member) {
         String sql = """
                      INSERT INTO member (member_id, full_name, gender, age, address, phone, status) 
@@ -100,10 +146,9 @@ public class MemberDAO {
             ps.setInt(4, member.getAge());
             ps.setString(5, member.getAddress());
             ps.setString(6, member.getPhone());
-            ps.setInt(7, member.getStatus());
+            ps.setInt(7, member.getStatus().getValue()); // Lấy int từ Enum
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            e.printStackTrace();
             return false;
         }
     }
@@ -120,11 +165,10 @@ public class MemberDAO {
             ps.setInt(3, member.getAge());
             ps.setString(4, member.getAddress());
             ps.setString(5, member.getPhone());
-            ps.setInt(6, member.getStatus());
+            ps.setInt(6, member.getStatus().getValue());
             ps.setString(7, member.getMemberId());
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            e.printStackTrace();
             return false;
         }
     }
@@ -136,20 +180,16 @@ public class MemberDAO {
                      WHERE member_id = ?
                      """;
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, MemberStatus.INACTIVE.getValue()); // Dùng Enum để khóa
+            ps.setInt(1, MemberStatusEnum.INACTIVE.getValue());
             ps.setString(2, memberId);
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
-            e.printStackTrace();
             return false;
         }
     }
 
     public Member selectById(String memberId) {
-        String sql = """
-                     SELECT * FROM member 
-                     WHERE member_id = ?
-                     """;
+        String sql = "SELECT * FROM member WHERE member_id = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, memberId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -170,7 +210,7 @@ public class MemberDAO {
                      """;
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, memberId);
-            ps.setInt(2, MemberStatus.ACTIVE.getValue());
+            ps.setInt(2, BorrowStatusEnum.BORROWING.getValue());
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt(1) > 0;
@@ -182,80 +222,20 @@ public class MemberDAO {
         return false;
     }
 
-    public List<Member> selectActiveByPage(String keyword, int pageNumber, int rowsPerPage) {
-        List<Member> list = new ArrayList<>();
-        int offset = (pageNumber - 1) * rowsPerPage;
-        String sql = """
-                     SELECT * FROM member 
-                     WHERE status = ? AND 
-                     (member_id LIKE ? OR full_name LIKE ? OR phone LIKE ? OR address LIKE ?) 
-                     ORDER BY member_id ASC LIMIT ?, ?
-                     """;
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, MemberStatus.ACTIVE.getValue()); // Chỉ lấy Hội viên hoạt động
-            String searchPattern = "%" + keyword + "%";
-            ps.setString(2, searchPattern);
-            ps.setString(3, searchPattern);
-            ps.setString(4, searchPattern);
-            ps.setString(5, searchPattern);
-            ps.setInt(6, offset);
-            ps.setInt(7, rowsPerPage);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapResultSetToMember(rs));
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return list;
-    }
-
-    public int getTotalActiveRows(String keyword) {
-        int total = 0;
-        String sql = """
-                     SELECT COUNT(*) FROM member 
-                     WHERE status = ? AND 
-                     (member_id LIKE ? OR full_name LIKE ? OR phone LIKE ? OR address LIKE ?)
-                     """;
-        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, MemberStatus.ACTIVE.getValue());
-            String searchPattern = "%" + keyword + "%";
-            for (int i = 2; i <= 5; i++) {
-                ps.setString(i, searchPattern);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    total = rs.getInt(1);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return total;
-    }
-
     public boolean isDuplicateId(String memberId) {
-        String sql = """
-                     SELECT member_id FROM member 
-                     WHERE member_id = ?
-                     """;
+        String sql = "SELECT member_id FROM member WHERE member_id = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
         } catch (Exception e) {
-            e.printStackTrace();
             return false;
         }
     }
 
     public boolean isDuplicateSdt(String phone, String memberId) {
-        String sql = """
-                     SELECT member_id FROM member 
-                     WHERE phone = ? AND member_id != ?
-                     """;
+        String sql = "SELECT member_id FROM member WHERE phone = ? AND member_id != ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, phone);
             ps.setString(2, memberId);
@@ -263,7 +243,6 @@ public class MemberDAO {
                 return rs.next();
             }
         } catch (Exception e) {
-            e.printStackTrace();
             return false;
         }
     }
@@ -276,7 +255,7 @@ public class MemberDAO {
                 rs.getInt("age"),
                 rs.getString("address"),
                 rs.getString("phone"),
-                rs.getInt("status")
+                MemberStatusEnum.fromValue(rs.getInt("status")) // Convert int -> Enum
         );
     }
 }

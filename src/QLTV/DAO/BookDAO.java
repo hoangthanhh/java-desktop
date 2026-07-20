@@ -1,7 +1,7 @@
 package QLTV.DAO;
 
 import QLTV.Model.Book;
-import QLTV.Model.BookStatus; 
+import QLTV.Constant.BookStatusEnum;
 import QLTV.DB.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,7 +15,7 @@ public class BookDAO {
     public List<Book> selectByPage(String keyword, int pageNumber, int rowsPerPage) {
         List<Book> list = new ArrayList<>();
         int offset = (pageNumber - 1) * rowsPerPage;
-        
+
         String sql = """
                      SELECT * FROM book 
                      WHERE (book_id LIKE ? OR title LIKE ? OR author LIKE ? OR category LIKE ?)
@@ -47,9 +47,9 @@ public class BookDAO {
         List<Book> list = new ArrayList<>();
         String sql = "SELECT book_id, title FROM book WHERE status = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            
-            ps.setInt(1, BookStatus.ACTIVE.getValue()); // Dùng Enum
-            
+
+            ps.setInt(1, BookStatusEnum.ACTIVE.getValue()); // Dùng Enum
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Book b = new Book();
@@ -66,13 +66,13 @@ public class BookDAO {
 
     public int getTotalRows(String keyword) {
         int total = 0;
-        
+
         String sql = """
                      SELECT COUNT(*) FROM book 
                      WHERE (book_id LIKE ? OR title LIKE ? OR author LIKE ? OR category LIKE ?)
                      """;
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            
+
             String searchPattern = "%" + keyword + "%";
             for (int i = 1; i <= 4; i++) {
                 ps.setString(i, searchPattern);
@@ -99,8 +99,8 @@ public class BookDAO {
             ps.setString(5, book.getCategory());
             ps.setInt(6, book.getQuantity());
             ps.setString(7, book.getBookImage());
-            ps.setInt(8, book.getStatus());
-            
+            ps.setInt(8, book.getStatus().getValue());
+
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -118,9 +118,9 @@ public class BookDAO {
             ps.setString(4, book.getCategory());
             ps.setInt(5, book.getQuantity());
             ps.setString(6, book.getBookImage());
-            ps.setInt(7, book.getStatus());
+            ps.setInt(7, book.getStatus().getValue());
             ps.setString(8, book.getBookCode());
-            
+
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -131,7 +131,7 @@ public class BookDAO {
     public boolean delete(String bookId) {
         String sql = "UPDATE book SET status = ? WHERE book_id = ?";
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, BookStatus.INACTIVE.getValue()); // Dùng Enum
+            ps.setInt(1, BookStatusEnum.INACTIVE.getValue()); // Dùng Enum
             ps.setString(2, bookId);
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
@@ -162,11 +162,11 @@ public class BookDAO {
 
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, bookId);
-            ps.setInt(2, BookStatus.ACTIVE.getValue()); 
-            
+            ps.setInt(2, BookStatusEnum.ACTIVE.getValue());
+
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1) > 0; 
+                    return rs.getInt(1) > 0;
                 }
             }
         } catch (Exception e) {
@@ -174,7 +174,7 @@ public class BookDAO {
         }
         return false;
     }
-    
+
     public List<Book> selectActiveByPage(String keyword, int pageNumber, int rowsPerPage) {
         List<Book> list = new ArrayList<>();
         int offset = (pageNumber - 1) * rowsPerPage;
@@ -185,7 +185,7 @@ public class BookDAO {
                      ORDER BY book_id ASC LIMIT ?, ?
                      """;
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, BookStatus.ACTIVE.getValue()); // Chỉ lấy sách Hoạt động
+            ps.setInt(1, BookStatusEnum.ACTIVE.getValue()); // Chỉ lấy sách Hoạt động
             String searchPattern = "%" + keyword + "%";
             ps.setString(2, searchPattern);
             ps.setString(3, searchPattern);
@@ -212,7 +212,7 @@ public class BookDAO {
                      (book_id LIKE ? OR title LIKE ? OR author LIKE ? OR category LIKE ?)
                      """;
         try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, BookStatus.ACTIVE.getValue());
+            ps.setInt(1, BookStatusEnum.ACTIVE.getValue());
             String searchPattern = "%" + keyword + "%";
             for (int i = 2; i <= 5; i++) {
                 ps.setString(i, searchPattern);
@@ -243,9 +243,14 @@ public class BookDAO {
 
     private Book mapResultSetToBook(ResultSet rs) throws SQLException {
         return new Book(
-                rs.getString("book_id"), rs.getString("title"), rs.getString("author"),
-                rs.getInt("publish_year"), rs.getString("category"), rs.getInt("quantity"),
-                rs.getString("book_image"), rs.getInt("status")
+                rs.getString("book_id"), 
+                rs.getString("title"), 
+                rs.getString("author"),
+                rs.getInt("publish_year"), 
+                rs.getString("category"), 
+                rs.getInt("quantity"),
+                rs.getString("book_image"), 
+                BookStatusEnum.fromValue(rs.getInt("status")) 
         );
     }
 }

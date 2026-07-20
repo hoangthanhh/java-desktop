@@ -2,7 +2,7 @@ package QLTV.Service;
 
 import QLTV.DAO.BookDAO;
 import QLTV.Model.Book;
-import QLTV.Model.BookStatus;
+import QLTV.Constant.BookStatusEnum;
 import QLTV.Util.DataValidator;
 import QLTV.Util.ImageUtil;
 
@@ -21,6 +21,10 @@ public class BookService {
         return bookDAO.selectByPage(keyword, pageNumber, rowsPerPage);
     }
 
+    public Book getBookById(String bookId) {
+        return bookDAO.selectById(bookId);
+    }
+
     public List<Book> getAllForCombo() {
         return bookDAO.getAllForCombo();
     }
@@ -29,7 +33,7 @@ public class BookService {
         int totalRows = bookDAO.getTotalRows(keyword);
         return (int) Math.ceil((double) totalRows / rowsPerPage);
     }
-    
+
     public List<Book> getActiveBooksByPage(String keyword, int pageNumber, int rowsPerPage) {
         return bookDAO.selectActiveByPage(keyword, pageNumber, rowsPerPage);
     }
@@ -45,10 +49,9 @@ public class BookService {
         if (bookDAO.isDuplicateId(book.getBookCode())) {
             throw new Exception("Mã sách đã tồn tại trong hệ thống!");
         }
-        
-        // KIỂM TRA TRẠNG THÁI: Thêm mới bắt buộc phải là Active
-        if (book.getStatus() == BookStatus.INACTIVE.getValue()) {
-            throw new Exception("Chỉ được phép thêm mới sách ở trạng thái Active!");
+
+        if (book.getStatus() == BookStatusEnum.INACTIVE) {
+            throw new Exception("Chỉ được thêm mới sách ở trạng thái Active!");
         }
 
         // Xử lý ảnh
@@ -65,8 +68,8 @@ public class BookService {
 
     public void updateBook(Book book) throws Exception {
         validateBookData(book);
-        
-        if (book.getStatus() == BookStatus.INACTIVE.getValue()) {
+
+        if (book.getStatus() == BookStatusEnum.INACTIVE) {
             if (bookDAO.isBookCurrentlyBorrowed(book.getBookCode())) {
                 throw new Exception("Không thể ngừng sử dụng sách này vì đang có độc giả mượn chưa trả!");
             }
@@ -81,7 +84,7 @@ public class BookService {
                 book.setBookImage(newPath);
             }
         }
-        
+
         if (!bookDAO.update(book)) {
             throw new Exception("Lỗi cơ sở dữ liệu khi cập nhật sách!");
         }
@@ -89,17 +92,17 @@ public class BookService {
 
     public void deleteBook(String bookId) throws Exception {
         Book targetBook = bookDAO.selectById(bookId);
-        
+
         if (targetBook != null) {
-            if (targetBook.getStatus() == BookStatus.INACTIVE.getValue()) {
+            if (targetBook.getStatus() == BookStatusEnum.INACTIVE) {
                 throw new Exception("Đầu sách này đã bị ngừng sử dụng từ trước!");
             }
         }
-        
+
         if (bookDAO.isBookCurrentlyBorrowed(bookId)) {
             throw new Exception("Không thể ngừng sử dụng sách này vì đang có độc giả mượn chưa trả!");
         }
-        
+
         if (!bookDAO.delete(bookId)) {
             throw new Exception("Lỗi khi chuyển trạng thái sách!");
         }
@@ -115,6 +118,14 @@ public class BookService {
 
         if (!DataValidator.isValidCode(book.getBookCode())) {
             throw new Exception("Mã sách chỉ được chứa chữ và số!");
+        }
+        
+        if (!DataValidator.isValidName(book.getAuthor())) {
+            throw new Exception("Định dạng tên tác giả không hợp lệ!");
+        }
+        
+        if (!DataValidator.isValidName(book.getTitle())) {
+            throw new Exception("Định dạng tên sách không hợp lệ!");
         }
 
         if (book.getPublishYear() != 0) {

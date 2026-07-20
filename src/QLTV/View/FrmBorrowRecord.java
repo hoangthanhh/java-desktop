@@ -1,5 +1,8 @@
 package QLTV.view;
 
+import QLTV.DTO.BorrowRecordDTO;
+import QLTV.Model.BorrowRecord;
+import QLTV.Constant.BorrowStatusEnum;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -88,7 +91,7 @@ public class FrmBorrowRecord extends JPanel {
 
         table.setModel(new DefaultTableModel(
                 new Object[][]{},
-                new String[]{"STT","Mã Lượt Mượn", "Mã HV", "Tên Hội Viên", "SĐT", "Ngày Mượn", "Hạn Trả", "Ngày Trả TT", "Phí Phạt", "Trạng Thái"}
+                new String[]{"STT", "Mã Lượt Mượn", "Mã HV", "Tên Hội Viên", "SĐT", "Ngày Mượn", "Hạn Trả", "Ngày Trả TT", "Phí Phạt", "Trạng Thái"}
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -116,36 +119,40 @@ public class FrmBorrowRecord extends JPanel {
         btn.setBackground(bg);
         btn.setForeground(Color.WHITE);
         btn.setFocusPainted(false);
-        btn.setOpaque(true);       
+        btn.setOpaque(true);
         btn.setBorderPainted(false);
         btn.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         return btn;
     }
 
-    // =================================================================================
-    // CÁC HÀM GIAO TIẾP VỚI CONTROLLER (ĐỂ CONTROLLER KHÔNG CẦN CHẠM VÀO UI COMPONENTS)
-    // =================================================================================
-    public void showTableData(List<Object[]> formattedList, int currentPage, int rowsPerPage) {
-    DefaultTableModel model = (DefaultTableModel) table.getModel();
-    model.setRowCount(0);
+    // CÁC HÀM GIAO TIẾP VỚI CONTROLLER 
+    public void showTableData(java.util.List<BorrowRecordDTO> list, int currentPage, int rowsPerPage) {
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
 
-    int stt = (currentPage - 1) * rowsPerPage + 1;
-    for (Object[] row : formattedList) {
-        model.addRow(new Object[]{
-            stt++,
-            row[0],
-            row[1],
-            row[2],
-            row[3],
-            row[4],
-            row[5],
-            row[6],
-            row[7],
-            row[8]
+        java.text.DecimalFormat moneyFormat = new java.text.DecimalFormat("#,### VNĐ");
+        java.util.concurrent.atomic.AtomicInteger stt = new java.util.concurrent.atomic.AtomicInteger((currentPage - 1) * rowsPerPage + 1);
+
+        // Sử dụng Stream để duyệt và đổ dữ liệu DTO lên bảng
+        list.stream().forEach(dto -> {
+            // Không cần chọc qua BorrowRecord nữa, gọi thẳng từ DTO
+            String statusStr = dto.getStatus().getDescription();
+
+            model.addRow(new Object[]{
+                stt.getAndIncrement(),
+                dto.getBorrowId(), // Gọi thẳng dto
+                dto.getMemberId(),
+                dto.getMemberName(),
+                dto.getMemberPhone() != null ? dto.getMemberPhone() : "N/A",
+                dto.getBorrowDate().toString(),
+                dto.getDueDate().toString(),
+                dto.getReturnDate() != null ? dto.getReturnDate().toString() : "Chưa trả",
+                moneyFormat.format(dto.getFine()),
+                statusStr
+            });
         });
     }
-}
 
     public void updatePaginationLabel(int current, int total) {
         lblTrang.setText("Trang " + current + " / " + total);

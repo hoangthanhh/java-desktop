@@ -1,5 +1,6 @@
 package QLTV.Controller;
 
+import QLTV.Constant.BookStatusEnum;
 import QLTV.Model.Book;
 import QLTV.Service.BookService;
 import QLTV.Util.DataValidator;
@@ -78,7 +79,7 @@ public class BookController {
         book.setAuthor(view.getTacGia());
         book.setCategory(view.getTheLoai());
         book.setBookImage(view.getAnhSach());
-        book.setStatus(view.getTrangThai()); // Lấy trạng thái từ UI
+        book.setStatus(BookStatusEnum.fromValue(view.getTrangThai()));
 
         String publishYearStr = view.getNamXB();
         if (!DataValidator.isEmpty(publishYearStr)) {
@@ -147,7 +148,6 @@ public class BookController {
                 handleReset();
                 loadTableData();
             } catch (Exception ex) {
-                // Exception "Đã ngừng sử dụng từ trước" sẽ được hứng tại đây
                 view.showErrorMessage(ex.getMessage());
             }
         }

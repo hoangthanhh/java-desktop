@@ -1,5 +1,7 @@
 package QLTV.Controller;
 
+import QLTV.DTO.TopBookDTO;
+import QLTV.DTO.TopMemberDTO;
 import QLTV.Service.ReportService;
 import QLTV.view.PnlReport;
 
@@ -30,14 +32,16 @@ public class ReportController {
 
     private void executeReport() {
         try {
-            int month = view.getSelectedMonth();
-            int year = view.getSelectedYear();
+            int selectedMonth = view.getSelectedMonth();
+            int selectedYear = view.getSelectedYear();
 
-            int totalBooks = reportService.getTotalBooksBorrowed(month, year);
-            int totalBorrows = reportService.getTotalBorrows(month, year);
-            int lateReturns = reportService.getLateReturnsCount(month, year);
-            List<Object[]> topBooks = reportService.getTopBorrowedBooks(month, year);
-            List<Object[]> topMembers = reportService.getTopMembers(month, year);
+            int totalBooks = reportService.getTotalBooksBorrowed(selectedMonth, selectedYear);
+            int totalBorrows = reportService.getTotalBorrows(selectedMonth, selectedYear);
+            int lateReturns = reportService.getLateReturnsCount(selectedMonth, selectedYear);
+            
+            // Lấy DTO tường minh
+            List<TopBookDTO> topBooks = reportService.getTopBorrowedBooks(selectedMonth, selectedYear);
+            List<TopMemberDTO> topMembers = reportService.getTopMembers(selectedMonth, selectedYear);
 
             view.setKPIs(totalBooks, totalBorrows, lateReturns);
             view.showTopBooks(topBooks);

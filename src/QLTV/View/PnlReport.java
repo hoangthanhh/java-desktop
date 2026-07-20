@@ -1,10 +1,14 @@
 package QLTV.view;
 
+import QLTV.DTO.TopBookDTO;
+import QLTV.DTO.TopMemberDTO;
+
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
+import java.util.List;
 
 public class PnlReport extends JPanel {
 
@@ -150,7 +154,7 @@ public class PnlReport extends JPanel {
         table.setModel(new DefaultTableModel(new Object[][]{}, columns) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // Khóa edit
+                return false; 
             }
         });
 
@@ -185,16 +189,22 @@ public class PnlReport extends JPanel {
         lblLateReturns.setText(String.valueOf(late));
     }
 
-    public void showTopBooks(java.util.List<Object[]> data) {
+    // Ứng dụng Stream API để đổ dữ liệu DTO
+    public void showTopBooks(List<TopBookDTO> data) {
         DefaultTableModel model = (DefaultTableModel) tblTopBooks.getModel();
         model.setRowCount(0);
-        for (Object[] row : data) model.addRow(row);
+        data.stream().forEach(dto -> {
+            model.addRow(new Object[]{dto.getBookId(), dto.getBookTitle(), dto.getTotalBorrows()});
+        });
     }
 
-    public void showTopMembers(java.util.List<Object[]> data) {
+    // Ứng dụng Stream API để đổ dữ liệu DTO
+    public void showTopMembers(List<TopMemberDTO> data) {
         DefaultTableModel model = (DefaultTableModel) tblTopMembers.getModel();
         model.setRowCount(0);
-        for (Object[] row : data) model.addRow(row);
+        data.stream().forEach(dto -> {
+            model.addRow(new Object[]{dto.getMemberId(), dto.getMemberName(), dto.getTotalBorrows()});
+        });
     }
 
     public void showErrorMessage(String msg) {
@@ -202,5 +212,4 @@ public class PnlReport extends JPanel {
     }
 
     public JButton getBtnFilter() { return btnFilter; }
-    
 }
